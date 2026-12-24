@@ -305,12 +305,12 @@
         </section>
     </main>
 
-    <div id="priorityModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="priorityModalTitle">
+    <div id="priorityModal" class="modal" role="dialog" aria-labelledby="priorityModalTitle" aria-label="Priorités">
         <div class="modal-backdrop" data-close-modal></div>
         <div class="modal-card">
             <h2 id="priorityModalTitle" data-i18n="priorityModalTitle">Changer la priorité</h2>
             <p data-i18n="priorityModalText">Cette tâche est en priorité B. Voulez-vous la rendre plus ou moins importante ?</p>
-            <div class="modal-actions">
+            <div class="modal-actions" aria-label="Priorités">
                 <button id="priorityToA" class="priority-choice priority-a" type="button" data-priority-target="A" data-i18n="moreImportant">Plus important → A</button>
                 <button id="priorityToC" class="priority-choice priority-c" type="button" data-priority-target="C" data-i18n="lessImportant">Moins important → C</button>
             </div>
@@ -319,7 +319,7 @@
     </div>
 
     <!-- ✅ Modal édition tâche - Phase 1.2 -->
-    <div id="editTaskModal" class="modal task-modal" aria-hidden="true" role="dialog" aria-labelledby="editTaskModalTitle">
+    <div id="editTaskModal" class="modal task-modal" role="dialog" aria-labelledby="editTaskModalTitle" aria-label="Modifier la tâche">
         <div class="modal-backdrop" data-close-modal></div>
         <div class="modal-card"> 
             <!-- ✅ Modal header -->
@@ -365,7 +365,7 @@
             </div>
 
             <!-- ✅ Modal actions -->
-            <div class="modal-actions">
+            <div class="modal-actions" aria-label="Priorités">
                 <button id="saveEditBtn" class="small-primary-btn save-btn-edits full-width" type="button" data-i18n="save">Enregistrer</button>
                 <button id="closeEditModal" class="ghost-btn full-width" type="button" data-i18n="cancel">Annuler</button>
             </div>
