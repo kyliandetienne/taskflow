@@ -1,0 +1,15 @@
+name: Test
+
+on:
+  push:
+    branches: [work-taskflow-improvements]
+  pull_request:
+    branches: [work-taskflow-improvements]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests
+        run: npx node --test tests/*.test.cjs
