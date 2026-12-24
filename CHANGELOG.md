@@ -1,0 +1,26 @@
+# Changelog
+
+## v0.1.0 - 2024-12-24
+
+### Added
+- C01: Import explicite des tâches invitées avec confirmation du compte destinataire
+- C03: Conservation des données invitées après suppression du compte
+- C09: Filtres calendaires (semaine civile, mois civil)
+- C12: Mise en page responsive du formulaire
+- C13: Clés techniques et libellés traduits dans les 7 langues
+
+### Fixed
+- Corrections de bugs divers sur app.js, index.html, styles.css
+- Amélioration de l'accessibilité clavier (C11 partielle)
+- Corrections de gestion d'erreurs et de état cloud (C04, C05, C07)
+
+### Changed
+- Mise à jour des traductions dans les 7 langues
+- Raffinage de la grille formulaire pour éviter le débordement horizontal
+- Ajustements divers de l'interface utilisateur
+
+### Notes
+- 30 tests de non-régression validés (2 suites + 24 individuel)
+- Configuration MCP conservée (tools.resources: false, tools.include: [list_tables])
+- Aucune modification Supabase, aucune donnée personnelle exposée
+- Projet Taskflow en phase de pré-production sur branche work-taskflow-improvements
