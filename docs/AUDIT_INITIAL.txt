@@ -1,0 +1,153 @@
+Je recommande de ne pas déployer cette révision avant de corriger le passage invité → cloud et de vérifier les autorisations Supabase. Deux défauts d’intégrité sont établis : l’import peut dupliquer des tâches ou en ignorer silencieusement, et la suppression d’un compte efface aussi les tâches invitées du navigateur alors que la confirmation n’annonce que la suppression des tâches cloud.
+
+Aucune faille critique en production n’a été démontrée. En particulier, l’absence de politiques SQL dans le dépôt ne prouve pas que la base est ouverte ; elle empêche en revanche de vérifier la promesse d’isolation entre utilisateurs.
+
+1. État initial et périmètre
+
+    Dossier et racine Git : /home/mint/Bureau/github/taskflow
+    Branche               : work-taskflow-improvements
+    Suivi                 : origin/work-taskflow-improvements
+    Distant               : https://github.com/kyliandetienne/taskflow.git
+    Révision auditée      : 5aed21ebc2d00a4c43b6c014404d361127f132e4
+    État avant et après   : propre ; aucun changement indexé, non indexé ou non suivi
+    Écart avec le suivi   : 0 / 0 par rapport à la référence locale ; aucun fetch
+
+Audit réalisé avec le modèle principal, sans délégation. Le contexte de session identifie GPT-6.2 Astra ; le réglage effectif « reasoning high » n’est pas vérifiable indépendamment ici.
+
+Taskflow est une application statique HTML/CSS/JavaScript, sans étape de compilation dans le dépôt. En mode invité, catégories et tâches sont enregistrées dans localStorage. En mode connecté, le navigateur utilise directement Supabase Auth et les tables profiles, categories et tasks ; la suppression du compte passe par la fonction distante delete_my_account. Le même fichier app.js gère les deux modes, sept langues, le rendu, les filtres, les notifications et le Pomodoro.
+
+Vérifications exécutées : inventaire Git, lecture croisée du HTML, du CSS et des chemins applicatifs, contrôle de syntaxe de app.js et supabase-config.js avec Node v26.9.0, contrôles des références DOM et des traductions, puis sondes fonctionnelles en mémoire sur données fictives. Les deux contrôles de syntaxe passent ; tous les identifiants littéraux passés à getElementById existent dans le HTML. Aucun lancement de l’application contre Supabase, aucune connexion utilisateur, aucun accès aux données réelles, aucune installation ni écriture de fichier.
+
+2. Problèmes confirmés
+
+La criticité évalue la conséquence ; la complexité estime la correction, pas son urgence. Les conséquences conditionnelles sont signalées comme telles.
+
+C01 — Élevée · L’import peut transférer les tâches invitées au mauvais compte. Complexité : moyenne.
+    Preuve : app.js:166–174, 342–347, 1625–1645 et 1713–1746. Les tâches invitées sont communes au navigateur. À la connexion, l’import démarre sans demander quelles tâches transférer ni à quel compte. Le marqueur est propre au compte, mais les données sources restent communes. L’interface annonce pourtant que les tâches invitées restent dans ce navigateur (index.html:45–48).
+    Conséquence : sur un navigateur partagé, les tâches saisies par une personne peuvent être copiées dans le compte d’une autre. Ce parcours ne nécessite pas de défaillance de la RLS. Aucun transfert réel n’a été effectué pendant l’audit.
+    Correction : proposer un import explicite indiquant le compte destinataire et les éléments concernés. Le refus doit laisser les données locales intactes et ne rien envoyer.
+
+C02 — Élevée · L’import n’est ni idempotent ni fiable après une erreur partielle. Complexité : élevée.
+    Preuve : app.js:976–985, 1639–1645, 1676–1687 et 1690–1741. Le marqueur compare des nombres de tâches, non leurs identifiants. La déduplication compare une date cloud au format ISO à une date locale au format français. Une catégorie dont la création échoue est ignorée, mais le marqueur peut ensuite enregistrer la taille du lot entier.
+    Résultat observé en mémoire, en exécutant la vraie fonction d’import : [A] demande l’insertion de A ; [A, B] redemande A et B ; remplacer ensuite B par C ne demande aucune insertion. Un lot de catégories sans tâche est également écarté par le test sur le compteur.
+    Conséquence : doublons, tâches jamais transférées, et possibilité d’annoncer un succès alors que des éléments ont été ignorés.
+    Correction : conserver un identifiant stable par élément invité, imposer l’unicité côté base pour le couple propriétaire/source et ne marquer que les éléments confirmés. Une reprise après interruption doit être sans effet sur les éléments déjà importés.
+
+C03 — Élevée · Supprimer le compte efface des données locales hors du périmètre annoncé. Complexité : faible pour arrêter l’effacement ; moyenne pour traiter les anciennes copies.
+    Preuve : app.js:1756–1779. Après le succès de delete_my_account, le code supprime aussi les clés communes des catégories et tâches invitées. La confirmation française annonce la suppression définitive des « tâches cloud ». En outre, app.js:166–174 et 1744–1751 utilisent deux clés de sauvegarde non déclarées. La sonde en mémoire confirme une seule clé « undefined » : la seconde écriture écrase la première.
+    Conséquence : perte des données invitées, y compris celles d’une autre personne utilisant le navigateur, tandis qu’une copie de tâches peut subsister sous une clé imprévue.
+    Correction : séparer « supprimer mon compte » et « effacer les données de ce navigateur ». Supprimer les copies inutiles ; pour les installations existantes, identifier et traiter prudemment l’ancienne clé, sans effacement général du stockage de l’origine.
+
+C04 — Élevée · L’interface peut annoncer une connexion ou une déconnexion non établie. Complexité : moyenne.
+    Preuve : app.js:530–531, 553–585, 629–642 et 699–701. L’inscription passe en mode cloud si data.user existe, sans exiger data.session. Le test interne de mode cloud ne vérifie pas non plus la session. À la déconnexion, le résultat de signOut() est ignoré avant l’annonce de succès. Enfin, le parcours peut demander de vérifier une adresse synthétique en @taskflow.local.
+    Conséquence : selon les réglages Auth, un utilisateur peut se croire connecté sans pouvoir sauvegarder, ou déconnecté alors que la fermeture de session a échoué. Le parcours de confirmation par courriel n’est pas utilisable tel que présenté. Ce n’est pas une preuve de contournement de la RLS.
+    Correction : dériver l’état connecté d’une session confirmée, distinguer inscription en attente et connexion effective, traiter l’erreur de déconnexion et choisir un mécanisme de confirmation/récupération compatible avec les identifiants proposés.
+
+C05 — Moyenne · Plusieurs mutations affichent un succès sans preuve qu’une ligne a changé. Complexité : moyenne.
+    Preuve : app.js:1042–1077 et 1098–1111. Supprimer, cocher et changer la priorité vérifient seulement error, puis modifient l’état affiché. À l’inverse, le formulaire d’édition vérifie déjà le retour d’un identifiant (app.js:1210–1218). Les opérations groupées peuvent même modifier l’affichage sans requête si categoryId manque (app.js:1530–1552 et 1555–1577).
+    Conséquence : si la ligne a déjà disparu ou si aucune ligne n’est modifiable, l’écran peut confirmer une action non appliquée.
+    Correction : généraliser la vérification déjà présente dans l’édition ; refuser une mutation cloud sans identifiant de catégorie et réconcilier la liste sur résultat inattendu.
+
+C06 — Élevée · La suppression d’une catégorie n’est pas atomique. Complexité : moyenne.
+    Preuve : app.js:836–863. Le client supprime d’abord les tâches, puis la catégorie, dans deux requêtes indépendantes. Si seule la seconde échoue, la première suppression n’est pas annulée et l’écran n’est pas réconcilié.
+    Conséquence : catégorie encore présente mais vidée côté serveur, avec un affichage susceptible de montrer les anciennes tâches.
+    Correction : une seule opération serveur transactionnelle, ou une suppression de catégorie avec cascade vérifiée et autorisée. Vérifier qu’un échec conserve à la fois la catégorie et ses tâches.
+
+C07 — Moyenne · Un échec de lecture cloud est présenté comme un jeu de données vide. Complexité : moyenne.
+    Preuve : app.js:342–350 et 712–740. Une erreur de chargement vide tasks, voire categories ; l’appelant ouvre ensuite l’application et rend le tableau de bord. Le message d’erreur disparaît après un court délai (app.js:1874–1879).
+    Conséquence : un incident réseau peut ressembler à une perte de données ou à un compte neuf. Rien ne prouve ici un effacement en base.
+    Correction : distinguer « chargement », « chargé et vide » et « erreur ». Afficher une erreur persistante avec réessai ; ne conserver un instantané que s’il appartient à la même session.
+
+C08 — Moyenne · La persistance invitée peut masquer des catégories ou bloquer le démarrage. Complexité : moyenne.
+    Preuve : app.js:510–515, 703–706, 757–781 et 798–833. La création n’impose pas de plafond de catégories, mais la relecture n’en garde que 100. Les tâches ne sont pas limitées de la même façon. Un JSON valide de forme inattendue passe readJson puis peut faire échouer .map(). Plusieurs accès au stockage, dont les préférences au démarrage et les écritures, ne traitent pas les exceptions.
+    Conséquence : des catégories acceptées disparaissent de l’interface au rechargement et peuvent être omises à la sauvegarde suivante. Un stockage indisponible, plein ou mal formé peut bloquer l’application ou laisser une modification uniquement en mémoire.
+    Correction : valider la structure avant usage, appliquer une règle de capacité cohérente dès la création, distinguer erreur et absence de données, et ne jamais écraser silencieusement des données illisibles.
+
+C09 — Moyenne · Deux filtres visibles ne filtrent rien. Complexité : faible.
+    Preuve : index.html:242–251 et app.js:1272–1295. Les branches « Cette semaine » et « Cet mois » renvoient la liste inchangée. La sonde a renvoyé, pour chacun des deux filtres, à la fois une tâche échue en 2000 et une tâche sans échéance.
+    Conséquence : l’utilisateur peut prendre une décision sur une liste présentée comme filtrée alors qu’elle ne l’est pas.
+    Correction : masquer immédiatement les options ou implémenter des bornes calendaires explicites, avec tests de changement de mois et d’année. Corriger aussi « Cet mois » en « Ce mois ».
+
+C10 — Moyenne · Création et édition n’appliquent pas les mêmes règles. Complexité : faible à moyenne.
+    Preuve : app.js:968–985, 1034–1039, 1188–1208 et 1452–1460. L’édition ne revalide pas l’échéance quand seule l’heure change ; elle ne reprend pas non plus la limite de dix tags de la création. Le validateur accepte une heure sans date, résultat confirmé en mémoire. La normalisation peut ensuite tronquer les tags au rechargement (app.js:771–782).
+    Conséquence : une modification d’heure peut introduire une échéance que la création aurait refusée ; une tâche peut changer de contenu après relecture.
+    Correction : utiliser un seul validateur et un seul normaliseur. Autoriser l’édition du texte d’une tâche déjà échue, mais revalider si la date ou l’heure est modifiée.
+
+C11 — Élevée · Des commandes essentielles sont mal identifiées au lecteur d’écran et les dialogues ne gèrent pas correctement le clavier. Complexité : moyenne.
+    Preuve : app.js:1321–1325 crée le bouton de complétion sans nom lorsqu’il est vide et sans état accessible lorsqu’il est coché. Dans index.html:331–359, priorité, heure et case « Terminée » de l’éditeur n’ont pas de libellé associé. Les dialogues ont un rôle et un titre, mais les chemins app.js:461–474, 1114–1123 et 1158–1173 n’assurent ni confinement de la tabulation, ni fermeture par Échap, ni restitution du focus ; le dialogue de priorité ne place pas de focus initial.
+    Conséquence : l’action principale et son état sont ambigus sans vision ; le clavier peut atteindre le contenu derrière une fenêtre présentée comme modale. Cela concerne notamment les critères WCAG 2.2 de nom/rôle/valeur et d’ordre du focus. Ce constat n’équivaut pas à une certification globale.
+    Correction : case native étiquetée avec le nom de la tâche, labels associés, et dialogues natifs ou gestion équivalente du focus. Tester ouverture, parcours, validation et annulation entièrement au clavier.
+
+C12 — Moyenne · Le formulaire de création dépasse la largeur prévue sur grand écran. Complexité : faible à moyenne.
+    Preuve : styles.css:82–86, 434–438 et 1308–1312. Dans une coque plafonnée à 1 180 px, la colonne de 350 px et l’espace de 22 px laissent au plus 808 px au panneau des tâches. Au-dessus du seuil de 1 180 px, la grille du formulaire exige déjà 1 075 px avant même la largeur du bouton. La règle de repli dépend de la fenêtre, pas de la largeur réelle du panneau (styles.css:1343–1363).
+    Conséquence : les contraintes CSS ne tiennent pas dans l’espace prévu ; la forme exacte du débordement reste à vérifier visuellement.
+    Correction : dimensionner la grille par rapport au conteneur, avec retour à la ligne. Vérifier aussi au zoom et autour du seuil, pas uniquement sur mobile.
+
+C13 — Faible · Des clés techniques et des libellés non traduits apparaissent dans l’interface. Complexité : faible.
+    Preuve : index.html:229–250 et 362–365 ; app.js:490–505 et 565–588. Le contrôle croisé des sept dictionnaires trouve quatre clés absentes partout : save, accountExistsPleaseLogin, accountCreatedEmailVerify et uncompletedSignupError. Le moteur affiche alors la clé elle-même. Plusieurs options de filtre sont en français fixe.
+    Conséquence : « Enregistrer » devient « save » en français ; certains messages d’inscription ne donnent aucune instruction compréhensible.
+    Correction : compléter les dictionnaires, traduire les options et contrôler automatiquement les clés du HTML et du JavaScript.
+
+C14 — Faible · Le graphique des priorités donne une valeur visuelle à zéro. Complexité : faible.
+    Preuve : app.js:1612–1622. La sonde getBarWidth(0, 3) renvoie 8 : une priorité absente occupe 8 % de la barre alors que le compteur affiche zéro.
+    Conséquence : contradiction entre texte et graphique.
+    Correction : renvoyer zéro pour un effectif nul ; réserver un éventuel minimum visuel aux valeurs strictement positives.
+
+C15 — Moyenne · Aucune suite de tests ni CI n’est versionnée dans cette révision. Complexité : moyenne pour un socle, élevée pour inclure la base.
+    Preuve : inventaire Git complet ; aucun fichier de test, workflow CI, manifeste ni script de test suivi. Les parcours sensibles à couvrir sont notamment app.js:300–350, 1175–1231 et 1625–1789. Le contrôle de syntaxe passe malgré les défauts fonctionnels reproduits ci-dessus.
+    Conséquence : pas de garde de non-régression reproductible depuis le dépôt. La couverture n’est pas mesurable ; ce n’est pas une mesure de « 0 % ».
+    Correction : commencer par des tests sans réseau sur les cas C02, C08–C10 et C14, puis ajouter des tests d’intégration sur une base isolée et des parcours clavier.
+
+3. Risques potentiels et limites de sécurité
+
+R01 — Élevée · L’isolation des utilisateurs et la suppression du compte ne sont pas auditables depuis Git. Complexité : moyenne à élevée.
+    Preuve : README.md:53–58 et 130–141 affirme la présence de RLS ; app.js:712–734 lit catégories et tâches sans filtre de propriétaire explicite ; app.js:1762–1764 appelle delete_my_account. Le dépôt ne contient ni migration, ni politique, ni définition de cette fonction. Ces lectures peuvent être parfaitement correctes si les politiques en production sont correctes.
+    Risque : une erreur de politique, de privilège ou de relation tâche/catégorie aurait un impact important sur la confidentialité ou l’intégrité. Les filtres JavaScript ne constituent pas une autorisation serveur.
+    Recommandation : obtenir les définitions SQL autorisées, versionner schéma, contraintes, politiques et droits de la fonction. Avant livraison, vérifier sur environnement isolé l’accès anonyme, l’isolation entre deux utilisateurs, la cohérence propriétaire/catégorie et la portée exacte de la suppression. Ne pas tester cela sur les données de production.
+
+R02 — Élevée · Plusieurs chemins concurrents peuvent initialiser ou modifier la mauvaise vue. Complexité : moyenne à élevée.
+    Preuve : app.js:325–350 et 610–626 déclenche setCloudUser depuis l’événement SIGNED_IN et depuis le retour de connexion. Le callback attend lui-même des opérations Supabase. Autre cas concret : app.js:1558–1575 capture l’identifiant de catégorie avant la requête, mais filtre ensuite la liste locale avec la catégorie courante, qui peut avoir changé pendant l’attente. L’édition réutilise de même un index calculé avant l’attente (app.js:1175–1179 et 1210–1218).
+    Risque : imports concurrents, interface bloquée selon le comportement du SDK, ou disparition à l’écran de tâches d’une autre catégorie que celle supprimée sur le serveur. Aucun blocage réel du SDK n’a été testé.
+    Recommandation : un seul responsable des transitions de session, callback Auth court, opérations rattachées à un utilisateur et à des IDs immuables, réponses obsolètes ignorées. Après déconnexion, réinitialiser aussi sélection, filtres et dialogues.
+
+R03 — Élevée · La dépendance exécutée dans le navigateur n’est pas reproductible. Complexité : faible à moyenne.
+    Preuve : index.html:6 et 370–374 charge Supabase JS depuis jsDelivr avec la plage majeure @2, sans version exacte ni attribut d’intégrité. Aucun verrou ni inventaire transitif n’est suivi. La CSP est présente, mais autorise le domaine CDN : elle ne vérifie pas les octets du SDK.
+    Risque : le code exécuté peut changer sans changement dans Taskflow. Aucune CVE particulière n’est établie ; sans version résolue attestée, il serait trompeur d’annoncer que les dépendances déployées sont saines ou vulnérables.
+    Recommandation : figer un artefact précis, de préférence servi avec l’application, ou utiliser une URL immuable avec contrôle d’intégrité. Inventorier ensuite les versions exactes et les confronter aux avis de sécurité.
+
+R04 — Moyenne · Les lectures non paginées peuvent produire des listes et statistiques incomplètes. Complexité : moyenne.
+    Preuve : app.js:712–754 et 1648–1652, 1690–1709. Le client suppose que chaque select renvoie toutes les lignes ; il ne demande ni page suivante ni total. Il élimine les tâches dont la catégorie n’a pas été chargée. Le plafond effectif de l’API n’a pas été consulté.
+    Risque : une fois la limite serveur atteinte, tâches invisibles, tableau de bord sous-évalué et déduplication encore moins fiable. Une suppression groupée côté serveur peut alors porter sur davantage de lignes que l’écran n’en montre.
+    Recommandation : pagination à ordre stable, agrégats indépendants de la page affichée et portée explicite pour toute action groupée.
+
+R05 — Moyenne · Le coût du rendu croît avec les catégories et les tâches. Complexité : moyenne.
+    Preuve : app.js:399–418, 790–795, 876–879 et 1298–1385. Chaque catégorie reparcourt les tâches ; chaque frappe de recherche reconstruit, trie et repeuple la liste visible avec de nouveaux nœuds et écouteurs. L’import reconstruit aussi un tableau de correspondance pour chaque tâche existante (app.js:1697–1701).
+    Risque : latence à la saisie et rafraîchissements coûteux sur de gros jeux de données. Le travail répété est confirmé ; aucune durée réelle sur appareil utilisateur n’a été mesurée.
+    Recommandation : calculer les compteurs en un passage, indexer les catégories par ID et limiter le rendu à la partie modifiée. Mesurer avant d’ajouter virtualisation ou framework.
+
+R06 — Faible · Le Pomodoro peut dériver en arrière-plan. Complexité : faible.
+    Preuve : app.js:1840–1854 soustrait une seconde par rappel de setInterval, sans mesurer le temps écoulé.
+    Risque : après suspension de l’onglet ou mise en veille, le temps affiché peut être supérieur au temps réellement restant.
+    Recommandation : enregistrer l’instant de fin, recalculer le temps restant au réveil et conserver la durée restante lors d’une pause.
+
+4. Architecture : ce qu’il faut conserver et ce qu’il faut simplifier
+
+Le choix d’une application statique est cohérent avec la taille du produit. Rien dans cet audit ne justifie une réécriture avec un framework. Les contenus utilisateur examinés sont rendus avec textContent, notamment les catégories, titres et tags (app.js:884–891 et 1330–1346). L’édition cloud attend déjà un identifiant retourné avant d’actualiser l’écran (app.js:1210–1218). Ce sont de bons modèles à généraliser.
+
+Suggestion de maintenabilité — priorité moyenne, complexité moyenne : app.js concentre 1 905 lignes et un état partagé entre session, persistance et interface (app.js:249–268). Extraire d’abord les règles métier pures, puis les adaptateurs invité/cloud et le contrôleur de session. Les premières duplications à éliminer sont celles qui ont déjà créé des comportements divergents : validation création/édition (app.js:1034–1039 et 1193–1205), et construction des sélecteurs horaires (app.js:1487–1527). Faire cette extraction sous tests, sans mélanger refonte et correction des pertes de données.
+
+5. Feuille de route priorisée
+
+    P0 — Avant tout déploiement : circonscrire les effets destructifs.
+    Rendre l’import explicite, dissocier suppression du compte et effacement local, obtenir les définitions SQL pour revue. Critère de sortie : une connexion ne transfère rien sans choix explicite ; supprimer un compte ne touche pas aux tâches invitées ; la portée des droits serveur est vérifiable.
+
+    P1 — Fiabiliser l’identité et les écritures.
+    Corriger l’idempotence et la reprise d’import, unifier les transitions Auth, rendre la suppression de catégorie atomique et vérifier les lignes affectées. Ajouter les tests en même temps. Critère : répéter un import, interrompre une opération ou changer de catégorie pendant une requête ne crée ni doublon, ni omission, ni faux succès.
+
+    P2 — Rendre les erreurs et l’interface fiables.
+    Distinguer panne et liste vide, sécuriser le stockage local, corriger filtres, validation, dialogues, libellés et grille. Critère : parcours création → édition → complétion possible au clavier ; une panne reste visible avec réessai ; les filtres de calendrier réussissent leurs cas limites.
+
+    P3 — Rendre les prochaines livraisons reproductibles.
+    Figer le SDK, contrôler les avis de sécurité sur des versions identifiées, versionner les migrations, automatiser les tests et ajouter pagination et mesures de performance. Critère : une révision Git permet d’identifier le logiciel livré, le schéma attendu et les vérifications passées.
+
+Le dépôt est resté inchangé. Aucun fichier de rapport n’a été créé, conformément à la lecture seule ; aucune implémentation, opération Supabase, publication ou opération Git distante n’a été effectuée.
