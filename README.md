@@ -25,7 +25,7 @@ L'application est disponible ici :
 - Création de compte avec nom d'utilisateur et mot de passe
 - Mode invité avec sauvegarde locale
 - Synchronisation cloud avec Supabase pour les utilisateurs connectés
-- Import automatique des tâches invitées vers le compte utilisateur
+- Import des tâches invitées sur demande, après confirmation du compte destinataire
 - Catégories personnalisées
 - Gestion des priorités A, B et C
 - Tags personnalisés
