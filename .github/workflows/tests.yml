@@ -1,0 +1,36 @@
+name: Regression Tests
+
+on:
+  push:
+    branches: [work-taskflow-improvements]
+  pull_request:
+    branches: [work-taskflow-improvements]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        timezone: [UTC, Europe/Zurich, America/New_York, Asia/Tokyo]
+    env:
+      TZ: ${{ matrix.timezone }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run regression test suite
+        run: |
+          TZ="$TZ" node --test tests/*.test.cjs
+        timeout-minutes: 30
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.timezone }}
+          path: tests/
+          retention-days: 30
