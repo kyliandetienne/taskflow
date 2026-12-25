@@ -1,0 +1,66 @@
+DO $$ BEGIN
+    IF EXISTS(SELECT 1 FROM public.tasks WHERE external_id IS NOT NULL) THEN RAISE EXCEPTION 'Legacy IDs changed'; END IF;
+    IF has_table_privilege('authenticated','public.tasks','TRUNCATE,TRIGGER,REFERENCES') OR
+        has_column_privilege('anon','public.tasks','category_id','REFERENCES') OR
+        has_function_privilege('anon','public.delete_my_account()','EXECUTE') OR
+        has_function_privilege('authenticated','public.handle_new_user()','EXECUTE') OR
+        has_function_privilege('anon','public.import_guest_tasks(uuid,jsonb)','EXECUTE') OR
+        has_function_privilege('anon','public.delete_owned_category(uuid,uuid)','EXECUTE') THEN
+        RAISE EXCEPTION 'Unexpected effective ACL';
+    END IF;
+END; $$;
+SET ROLE authenticated;
+SELECT set_config('taskflow.fixture_uid','10000000-0000-0000-0000-000000000001',false);
+DO $$
+DECLARE a uuid := auth.uid(); b uuid := '20000000-0000-0000-0000-000000000002';
+        b_cat uuid := 'bbbbbbbb-0000-0000-0000-000000000001';
+        payload jsonb := '[{"external_id":"11111111-0000-0000-0000-000000000000","text":"Guest","priority":"B","completed":false,"tags":["fixture"],"category":"Import"}]';
+BEGIN
+    IF (SELECT count(*) FROM public.tasks) <> 1 OR (SELECT count(*) FROM public.categories) <> 1 THEN RAISE EXCEPTION 'RLS leak'; END IF;
+    IF public.delete_owned_category(b_cat,a) IS DISTINCT FROM false THEN RAISE EXCEPTION 'Foreign category accepted'; END IF;
+    BEGIN
+        PERFORM public.import_guest_tasks(b,payload);
+        RAISE EXCEPTION 'Wrong recipient accepted';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+    BEGIN
+        INSERT INTO public.tasks(user_id,category_id,text,priority,completed,tags) VALUES(a,b_cat,'Invalid','A',false,'{}');
+        SET CONSTRAINTS public.taskflow_tasks_category_owner_fkey IMMEDIATE;
+        RAISE EXCEPTION 'Owner FK did not reject mismatch';
+    EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+    PERFORM public.import_guest_tasks(a,payload);
+    UPDATE public.tasks SET text='Cloud edit' WHERE external_id='11111111-0000-0000-0000-000000000000';
+    PERFORM public.import_guest_tasks(a,payload);
+    IF (SELECT count(*) FROM public.tasks WHERE external_id IS NOT NULL) <> 1 OR
+       NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Cloud edit') THEN RAISE EXCEPTION 'Retry changed cloud data'; END IF;
+    BEGIN
+        PERFORM public.import_guest_tasks(a, '[
+            {"external_id":"22222222-0000-0000-0000-000000000000","text":"first","priority":"A","completed":false,"tags":[],"category":"New"},
+            {"external_id":"33333333-0000-0000-0000-000000000000","text":"second","priority":"Z","completed":false,"tags":[],"category":"New"}]');
+        RAISE EXCEPTION 'Invalid batch accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    IF EXISTS(SELECT 1 FROM public.categories WHERE name='New') OR EXISTS(SELECT 1 FROM public.tasks WHERE text='first') THEN RAISE EXCEPTION 'Partial import'; END IF;
+END; $$;
+RESET ROLE;
+CREATE FUNCTION public.fixture_reject_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='fixture rollback'; END; $$;
+CREATE TRIGGER fixture_reject_category BEFORE DELETE ON public.categories FOR EACH ROW EXECUTE FUNCTION public.fixture_reject_delete();
+SET ROLE authenticated;
+DO $$ BEGIN
+    BEGIN
+        PERFORM public.delete_owned_category('aaaaaaaa-0000-0000-0000-000000000001',auth.uid());
+        RAISE EXCEPTION 'Fixture deletion unexpectedly completed';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy A') OR NOT EXISTS(SELECT 1 FROM public.categories WHERE name='A') THEN RAISE EXCEPTION 'Partial category deletion'; END IF;
+END; $$;
+RESET ROLE;
+DROP TRIGGER fixture_reject_category ON public.categories;
+SET ROLE authenticated;
+DO $$ BEGIN
+    IF public.delete_owned_category('aaaaaaaa-0000-0000-0000-000000000001',auth.uid()) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Owned deletion failed'; END IF;
+END; $$;
+RESET ROLE;
+DO $$ BEGIN
+    IF EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy A') OR EXISTS(SELECT 1 FROM public.categories WHERE name='A') OR
+       NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy B') OR NOT EXISTS(SELECT 1 FROM public.categories WHERE name='B') THEN
+        RAISE EXCEPTION 'Wrong final deletion scope';
+    END IF;
+END; $$;

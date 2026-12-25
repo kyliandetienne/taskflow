@@ -40,3 +40,15 @@ jobs:
           name: test-results-${{ steps.sanitize.outputs.sanitized }}
           path: tests/
           retention-days: 30
+
+  migrations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply migrations and test isolation on disposable PostgreSQL
+        run: bash tests/postgres-local.sh

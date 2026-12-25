@@ -203,6 +203,14 @@ translations.es.retryLoad = "Reintentar";
 translations.pt.retryLoad = "Tentar novamente";
 translations.pl.retryLoad = "Spróbuj ponownie";
 
+translations.fr.cloudMigrationRequired = "Cette opération cloud nécessite une mise à jour du serveur. Vos données sont conservées.";
+translations.en.cloudMigrationRequired = "This cloud operation requires a server update. Your data is kept.";
+translations.it.cloudMigrationRequired = "Questa operazione cloud richiede un aggiornamento del server. I tuoi dati sono conservati.";
+translations.de.cloudMigrationRequired = "Dieser Cloud-Vorgang erfordert ein Server-Update. Deine Daten bleiben erhalten.";
+translations.es.cloudMigrationRequired = "Esta operación en la nube requiere actualizar el servidor. Tus datos se conservan.";
+translations.pt.cloudMigrationRequired = "Esta operação na nuvem requer uma atualização do servidor. Os seus dados são preservados.";
+translations.pl.cloudMigrationRequired = "Ta operacja w chmurze wymaga aktualizacji serwera. Twoje dane pozostają zachowane.";
+
 const storageKeys = {
     categories: 'todo-categories',
     tasks: 'todo-tasks',
@@ -777,6 +785,7 @@ function readJson(key, fallback) {
 function normalizeTask(task) {
     return {
         id: task.id || createId(),
+        ...(typeof task.externalId === 'string' ? {externalId: task.externalId} : {}),
         text: sanitizeText(task.text || '').slice(0, 160),
         priority: ['A', 'B', 'C'].includes(task.priority) ? task.priority : 'B',
         completed: Boolean(task.completed),
@@ -843,17 +852,21 @@ async function deleteCategory(categoryName) {
     if (!confirm(t('deleteCategoryConfirm', { name: categoryName }))) return;
 
     if (isCloudMode()) {
+        const user = currentUser;
         const categoryId = categoryMap.get(categoryName);
         if (!categoryId) return showToast(t('cloudSaveError'));
-        if (categoryId) {
-            const deleteTasks = await supabaseClient.from('tasks').delete().eq('category_id', categoryId).eq('user_id', currentUser.id);
-            if (deleteTasks.error) {
-                showToast(t('cloudSaveError'));
-                console.error(deleteTasks.error);
-                return;
+        try {
+            const {data,error} = await supabaseClient.rpc('delete_owned_category', {
+                p_category_id: categoryId, p_recipient_id: user.id
+            });
+            if (!isCloudMode() || currentUser !== user) return;
+            if (error) throw error;
+            if (data !== true) return showToast(t('cloudSaveError'));
+        } catch (error) {
+            if (isCloudMode() && currentUser === user) {
+                showToast(t(error?.code === 'PGRST202' ? 'cloudMigrationRequired' : 'cloudSaveError'));
             }
-            const owner = currentUser.id, live = () => isCloudMode() && currentUser.id === owner;
-            if (!await confirmedChange(() => supabaseClient.from('categories').delete().eq('id', categoryId).eq('user_id', owner), [categoryId], live) || !live()) return;
+            return;
         }
     }
 
@@ -1624,140 +1637,68 @@ let guestImportPending = false;
 
 async function handleExplicitGuestImport() {
     if (!isCloudMode() || guestImportPending) return;
-    const id = currentUser.id;
-    const stillCurrent = () => isCloudMode() && currentUser?.id === id;
+    const userAtClick = currentUser;
+    const live = () => isCloudMode() && currentUser === userAtClick;
     guestImportPending = true;
     try {
-        const { data, error } = await supabaseClient.auth.getSession();
+        const {data,error} = await supabaseClient.auth.getSession();
         const user = data?.session?.user;
-        if (error || !user || user.id !== id || !stillCurrent()) return;
-        if (!confirm(t("confirmGuestImport", { account: user.email || id }))) return;
-        if (stillCurrent() && await importGuestDataFor(id) && stillCurrent()) {
-            await loadCloudData();
-            if (stillCurrent()) renderAll();
+        if (error || user?.id !== userAtClick.id || !live()) return;
+        if (!confirm(t('confirmGuestImport', {account: user.email || user.id}))) return;
+        const rows = await prepareGuestImport(live);
+        if (!rows || !live()) return;
+        if (!rows.length) return showToast(t('importEmpty'));
+        const result = await supabaseClient.rpc('import_guest_tasks', {p_recipient_id:user.id, p_tasks:rows});
+        if (!live()) return;
+        if (result.error) throw result.error;
+        if (result.data !== true) throw Error('Unconfirmed import');
+        await loadCloudData();
+        if (live()) {
+            renderAll();
+            showToast(t('guestImportSuccess'));
         }
     } catch (error) {
-        if (stillCurrent()) showToast(t("cloudLoadError"));
+        if (live()) showToast(t(error?.code === 'PGRST202' ? 'cloudMigrationRequired' : 'guestImportError', {message:''}));
     } finally {
         guestImportPending = false;
     }
 }
 
-async function importGuestDataFor(recipientId) {
-    const stillCurrent = () => isCloudMode() && currentUser?.id === recipientId;
-    if (!stillCurrent()) return false;
-
-    const guestCategories = readJson(storageKeys.categories, []).map(sanitizeText).filter(Boolean);
-    const guestTasks = readJson(storageKeys.tasks, []).map(normalizeTask).filter((task) => task.text && task.category);
-
-    // Si pas de données locales à importer - rien à faire  
-    if (guestCategories.length === 0 && guestTasks.length === 0) return;
-    
-    const importMarkerKey = 'guestImportCount_' + recipientId;
-    const previouslyImportedCount = parseInt(localStorage.getItem(importMarkerKey) || '0', 10);
-    
-    if (guestTasks.length <= previouslyImportedCount) {
-        console.log('Aucune nouvelle tâche invitée à importer');
-        return;
-    }
-
-    try {
-        const existingCategories = await readCloudPages('categories','id, name',recipientId,stillCurrent);
-
-        const nextCategoryMap = new Map();
-        (existingCategories || []).forEach((category) => {
-            nextCategoryMap.set(category.name.toLowerCase(), category);
-        });
-
-        const categoryNames = [...new Set([...guestCategories, ...guestTasks.map((task) => task.category)].filter(Boolean))];
-
-        // Prépare les catégories à créer - batch pour efficacité  
-        let createdCount = 0;
-        let skippedCount = 0;
-
-        for (const name of categoryNames) {
-            const cleanName = sanitizeText(name).slice(0, 40);
-            if (!cleanName) continue;
-
-            const key = cleanName.toLowerCase();
-            if (nextCategoryMap.has(key)) {
-                skippedCount++;
-                continue;
+const guestImportUuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+async function prepareGuestImport(live) {
+    const locks = globalThis.navigator?.locks;
+    const prepare = () => {
+        if (!live()) return null;
+        const raw = JSON.parse(localStorage.getItem(storageKeys.tasks) ?? '[]');
+        if (!Array.isArray(raw)) throw Error('Invalid guest storage');
+        const used = new Set();
+        let changed = false;
+        const rows = [];
+        for (const entry of raw) {
+            if (!entry || typeof entry.text !== 'string' || typeof entry.category !== 'string') continue;
+            const text = sanitizeText(entry.text).slice(0,160), category = sanitizeText(entry.category).slice(0,40);
+            if (!text || !category) continue;
+            let id = typeof entry.externalId === 'string' && guestImportUuid.test(entry.externalId)
+                ? entry.externalId.toLowerCase() : null;
+            if (!id || used.has(id)) {
+                // Sérialise le premier enregistrement de l’identité entre onglets.
+                if (!locks || !globalThis.crypto?.randomUUID) throw Error('Cannot persist a stable guest task identity');
+                do { id = globalThis.crypto.randomUUID(); } while (used.has(id));
+                entry.externalId = id;
+                changed = true;
             }
-
-            if (!stillCurrent()) return false;
-            const { data, error } = await supabaseClient
-                .from('categories')
-                .insert({ user_id: recipientId, name: cleanName })
-                .select('id, name')
-                .single();
-
-            if (error) {
-                console.warn('Erreur création catégorie:', error);
-                continue;
-            }
-            createdCount++;
-            nextCategoryMap.set(data.name.toLowerCase(), data);
+            used.add(id);
+            rows.push({ external_id:id, text, category,
+                priority:['A','B','C'].includes(entry.priority) ? entry.priority : 'B',
+                completed:Boolean(entry.completed),
+                tags:Array.isArray(entry.tags) ? entry.tags.filter(tag=>typeof tag === 'string').map(tag=>sanitizeText(tag).slice(0,24)).filter(Boolean).slice(0,10) : [],
+                due_date:entry.dueDate || null, due_time:normalizeTimeValue(entry.dueTime || entry.due_time || '') || null
+            });
         }
-
-        if (!stillCurrent()) return false;
-        const existingTasks = await readCloudPages('tasks','id, text, category_id, created_at',recipientId,stillCurrent);
-
-        const namesById = new Map(Array.from(nextCategoryMap, ([name, row]) => [row.id, name]));
-        const existingTaskKeys = new Set();
-        (existingTasks || []).forEach(t => {
-            const catName = namesById.get(t.category_id) || '';
-            existingTaskKeys.add(`${t.text.trim().toLowerCase()}|${catName}|${t.created_at?.slice(0,10)}`);
-        })
-
-        const rows = guestTasks
-            .map((task) => {
-                const category = nextCategoryMap.get(task.category.toLowerCase());
-                if (!category) return null;
-
-                const taskKey = `${task.text.trim().toLowerCase()}|${task.category.toLowerCase()}|${task.createdAt}`;
-                if (existingTaskKeys.has(taskKey)) {
-                    return null;
-                }
-
-                return {
-                    user_id: recipientId,
-                    category_id: category.id,
-                    text: sanitizeText(task.text).slice(0, 160),
-                    priority: ['A', 'B', 'C'].includes(task.priority) ? task.priority : 'B',
-                    completed: Boolean(task.completed),
-                    tags: Array.isArray(task.tags)
-                        ? task.tags.map((tag) => sanitizeText(tag).slice(0, 24)).filter(Boolean).slice(0, 10)
-                        : [],
-                    due_date: task.dueDate || null,
-                    due_time: task.dueTime || null
-                };
-            })
-            .filter(Boolean);
-
-        if (!stillCurrent()) return false;
-        if (rows.length) {
-            const { error } = await supabaseClient.from('tasks').insert(rows);
-            if (error) throw error;
-            
-            if (!stillCurrent()) return false;
-            localStorage.setItem(importMarkerKey, guestTasks.length.toString())
-
-            showToast(t('guestImportSuccess', { 
-                imported: rows.length, 
-                skipped: skippedCount + createdCount,
-                categories: createdCount
-            }))
-        } else {
-            if (!stillCurrent()) return false;
-            localStorage.setItem(importMarkerKey, guestTasks.length.toString());
-            showToast(t('guestImportSuccess'));
-        }
-        return true;
-    } catch (error) {
-        console.error(error);
-        showToast(t('guestImportError', { message: error.message }));
-    }
+        if (changed) localStorage.setItem(storageKeys.tasks,JSON.stringify(raw));
+        return rows;
+    };
+    return locks ? locks.request('taskflow:guest-import-identities',prepare) : prepare();
 }
 
 async function deleteAccount() {

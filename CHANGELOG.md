@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- R01 : limiter les privilèges SQL et imposer un propriétaire commun à la tâche et à sa catégorie.
+- C02 : persister les identifiants invités avant l’import transactionnel, sans écraser les copies cloud.
+- C06 : supprimer la catégorie et ses tâches dans une seule RPC ; en l’absence des RPC, désactiver les opérations cloud concernées sans repli destructif.
+- Remplacer cinq tests artificiels et ajouter un contrôle PostgreSQL sur données fictives en CI.
+
 ## v0.1.0 - 2024-12-24
 
 ### Added

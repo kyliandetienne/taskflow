@@ -1,75 +1,101 @@
--- R01 - Reduction des privilèges Supabase
--- Projet : yrhqrbnjbnxwxoggkdac
--- À VALIDER avant application sur production
--- Fichier : docs/db-migrations/001-reduce-privileges.sql
+-- R01 — proposition, ne pas appliquer sans validation. PostgreSQL.
+BEGIN;
+SET LOCAL search_path = pg_catalog;
 
--- 1. Vérifier les propriétaires actuels
-SELECT 
-    proname, 
-    proowner::regrole AS owner, 
-    prosecdef AS security_definer
-FROM pg_proc 
-WHERE pronamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
-AND proname IN ('delete_my_account', 'handle_new_user', 'set_updated_at');
+-- Frontend : profils en lecture seule ; création par le déclencheur Auth.
+REVOKE ALL PRIVILEGES ON TABLE public.profiles, public.categories, public.tasks
+    FROM PUBLIC, anon, authenticated;
+DO $migration$
+DECLARE rel regclass; cols text;
+BEGIN
+    FOREACH rel IN ARRAY ARRAY['public.profiles'::regclass,'public.categories'::regclass,'public.tasks'::regclass] LOOP
+        SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO cols
+        FROM pg_attribute WHERE attrelid=rel AND attnum>0 AND NOT attisdropped;
+        EXECUTE format('REVOKE ALL PRIVILEGES (%s) ON TABLE %s FROM PUBLIC, anon, authenticated', cols, rel);
+    END LOOP;
+END
+$migration$;
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT ON TABLE public.profiles, public.categories, public.tasks TO authenticated;
+GRANT INSERT, DELETE ON TABLE public.categories, public.tasks TO authenticated;
+GRANT UPDATE (text, priority, completed, tags, due_date, due_time) ON TABLE public.tasks TO authenticated;
 
--- 2. Réduire les privilèges TRUNCATE sur les trois tables
--- Supprimer TRUNCATE de anon et authenticated sauf si absolument nécessaire
-DROP POLICY IF EXISTS "truncate_tasks" ON tasks;
-DROP POLICY IF EXISTS "truncate_categories" ON categories;
-DROP POLICY IF EXISTS "truncate_profiles" ON profiles;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user(), public.set_updated_at(), public.delete_my_account()
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.delete_my_account() TO authenticated;
 
--- 3. Réduire les privilèges REFERENCES
--- Ne garder que les références essentielles via FK, pas de REFERENCES public
--- Vérifier les privilèges existants
-SELECT r.rolname, c.relname, has_table_privilege(r.oid, c.oid, 'REFERENCES') AS has_references
-FROM pg_roles r, pg_class c
-WHERE r.rolname IN ('anon', 'authenticated')
-AND c.relnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
-AND c.relname IN ('profiles', 'tasks', 'categories');
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY taskflow_profile_owner_guard ON public.profiles AS RESTRICTIVE FOR ALL TO authenticated
+    USING (id = (SELECT auth.uid())) WITH CHECK (id = (SELECT auth.uid()));
+CREATE POLICY taskflow_category_owner_guard ON public.categories AS RESTRICTIVE FOR ALL TO authenticated
+    USING (user_id = (SELECT auth.uid())) WITH CHECK (user_id = (SELECT auth.uid()));
+CREATE POLICY taskflow_task_owner_guard ON public.tasks AS RESTRICTIVE FOR ALL TO authenticated
+    USING (user_id = (SELECT auth.uid())) WITH CHECK (user_id = (SELECT auth.uid()));
 
--- 4. Réduire les privilèges TRIGGER
--- Ne garder que les déclencheurs essentiels, supprimer les déclencheurs globaux non nécessaires
-REVOKE TRIGGER ON ALL TABLES FROM anon, authenticated;
--- Note : les déclencheurs RLS existants doivent être préservés
+-- Remplacer seulement l’ancienne FK mono-colonne auditée. Ne pas réattribuer de lignes.
+-- MATCH SIMPLE accepte category_id NULL ; NO ACTION différé laisse les cascades Auth se terminer.
+ALTER TABLE public.tasks ALTER COLUMN user_id SET NOT NULL;
+ALTER TABLE public.categories ALTER COLUMN user_id SET NOT NULL;
+ALTER TABLE public.categories ADD CONSTRAINT taskflow_categories_id_owner_key UNIQUE (id, user_id);
+DO $migration$
+DECLARE fk record; old_name name; total int := 0;
+BEGIN
+    FOR fk IN SELECT c.conname, c.confdeltype FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attname='category_id' AND c.conkey=ARRAY[a.attnum]
+        JOIN pg_attribute b ON b.attrelid=c.confrelid AND b.attname='id' AND c.confkey=ARRAY[b.attnum]
+        WHERE c.contype='f' AND c.conrelid='public.tasks'::regclass AND c.confrelid='public.categories'::regclass
+    LOOP
+        IF fk.confdeltype <> 'n' THEN RAISE EXCEPTION 'Review unexpected category FK action'; END IF;
+        total := total+1; old_name := fk.conname;
+    END LOOP;
+    IF total <> 1 THEN RAISE EXCEPTION 'Review category FK: expected one legacy FK'; END IF;
+    EXECUTE format('ALTER TABLE public.tasks DROP CONSTRAINT %I',old_name);
+END
+$migration$;
+ALTER TABLE public.tasks ADD CONSTRAINT taskflow_tasks_category_owner_fkey
+    FOREIGN KEY (category_id,user_id) REFERENCES public.categories(id,user_id)
+    ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX taskflow_tasks_category_owner_idx ON public.tasks(category_id,user_id);
 
--- 5. Sécuriser les fonctions SECURITY DEFINER
--- Vérifier que delete_my_account n'a pas de bypassrls problématique
-SELECT 
-    p.proname, 
-    p.prosecdef AS is_security_definer,
-    r.rolname AS role_name,
-    has_function_privilege(r.oid, p.oid, 'EXECUTE') AS can_execute
-FROM pg_proc p
-CROSS JOIN pg_roles r
-WHERE r.rolname IN ('anon', 'authenticated')
-AND p.proname = 'delete_my_account';
-
--- 6. S'assurer que les owners sont cohérents entre tasks et categories
--- Vérifier que les deux tables ont le même propriétaire ou des propriétaires compatibles
-SELECT 
-    c1.relname AS table1, 
-    pg_get_userbyid(c1.relowner) AS owner1,
-    c2.relname AS table2, 
-    pg_get_userbyid(c2.relowner) AS owner2
-FROM pg_class c1
-JOIN pg_class c2 ON c1.relnamespace = c2.relnamespace
-WHERE c1.relname IN ('tasks', 'categories')
-AND c2.relname IN ('tasks', 'categories')
-AND c1.oid != c2.oid;
-
--- 7. Ajouter des politiques d'accès minimaux (RÉPLICATION RÉSERVÉE -- à exécuter après accord)
--- Exemples de politiques minimales à créer APRÈS accord :
-
--- Politiques read-only minimales pour authenticated
--- (À créer UNE PAR UNE après validation de la stratégie de sécurité)
-
--- 8. Redéfinir les rôles avec des privilèges essentiels seulement
--- Ce script ne modifie pas les rôles existants mais Document les privilèges à révoquer
-
--- RÉSUMÉ DES ACTIONS NON ENCORE APPLIQUÉES :
--- - Revoker TRUNCATE, REFERENCES, TRIGGER en excès
--- - Sécuriser les fonctions SECURITY DEFINER
--- - S'assurer de la cohérence des propriétaires
--- TOUTES LES MODIFICATIONS CI-DESSUS ONT ÉTÉ RÉSULTAT D'AUDIT MANUEL SEULEMENT
--- AUCUNE MODIFICATION N'A ÉTÉ APPLIQUÉE SUR LA BASE DE DONNÉES DE PRODUCTION
--- VALIDATION REQUISE AVANT EXÉCUTION DE L'UNE QUELQUE PARTIE DE CES COMMANDES
+-- Vérifier les ACL effectives, y compris PUBLIC et les rôles accessibles par appartenance.
+-- En cas de rôle partagé excessivement privilégié, annuler et examiner les GRANT, pas de REVOKE global aveugle.
+DO $migration$
+DECLARE api name; principal record; rel regclass; col record; perm text; allowed boolean;
+BEGIN
+    FOREACH api IN ARRAY ARRAY['anon'::name,'authenticated'::name] LOOP
+        FOR principal IN SELECT oid,rolname,rolsuper,rolbypassrls FROM pg_roles
+            WHERE rolname=api OR pg_has_role(api,oid,'MEMBER')
+        LOOP
+            IF principal.rolsuper OR principal.rolbypassrls THEN RAISE EXCEPTION 'Review elevated role %',principal.rolname; END IF;
+            FOREACH rel IN ARRAY ARRAY['public.profiles'::regclass,'public.categories'::regclass,'public.tasks'::regclass] LOOP
+                FOREACH perm IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] LOOP
+                    allowed := api='authenticated' AND (perm='SELECT' OR (rel<>'public.profiles'::regclass AND perm IN ('INSERT','DELETE')));
+                    IF (NOT allowed AND has_table_privilege(principal.oid,rel,perm))
+                       OR has_table_privilege(principal.oid,rel,perm||' WITH GRANT OPTION') THEN
+                        RAISE EXCEPTION 'Review effective table privilege: % % %',principal.rolname,rel,perm;
+                    END IF;
+                END LOOP;
+                FOR col IN SELECT attnum,attname FROM pg_attribute WHERE attrelid=rel AND attnum>0 AND NOT attisdropped LOOP
+                    FOREACH perm IN ARRAY ARRAY['SELECT','INSERT','UPDATE','REFERENCES'] LOOP
+                        allowed := api='authenticated' AND (perm='SELECT' OR (perm='INSERT' AND rel<>'public.profiles'::regclass)
+                            OR (perm='UPDATE' AND rel='public.tasks'::regclass AND col.attname IN ('text','priority','completed','tags','due_date','due_time')));
+                        IF (NOT allowed AND has_column_privilege(principal.oid,rel,col.attnum,perm))
+                           OR has_column_privilege(principal.oid,rel,col.attnum,perm||' WITH GRANT OPTION') THEN
+                            RAISE EXCEPTION 'Review effective column privilege: % %.% %',principal.rolname,rel,col.attname,perm;
+                        END IF;
+                    END LOOP;
+                END LOOP;
+            END LOOP;
+            IF has_function_privilege(principal.oid,'public.handle_new_user()','EXECUTE') OR
+               has_function_privilege(principal.oid,'public.set_updated_at()','EXECUTE') OR
+               (api='anon' AND has_function_privilege(principal.oid,'public.delete_my_account()','EXECUTE')) OR
+               has_function_privilege(principal.oid,'public.delete_my_account()','EXECUTE WITH GRANT OPTION') THEN
+                RAISE EXCEPTION 'Review inherited function EXECUTE for %',principal.rolname;
+            END IF;
+        END LOOP;
+    END LOOP;
+END
+$migration$;
+COMMIT;

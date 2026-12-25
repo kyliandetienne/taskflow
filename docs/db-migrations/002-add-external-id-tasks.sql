@@ -1,52 +1,49 @@
--- C02 - Ajout external_id pour import idempotent avec identité de tâche persistante
--- Projet : yrhqrbnjbnxwxoggkdac
--- À VALIDER avant application sur production
--- Fichier : docs/db-migrations/002-add-external-id-tasks.sql
+-- C02 — additive. Aucun identifiant n’est attribué aux tâches cloud préexistantes.
+BEGIN;
+SET LOCAL search_path = pg_catalog;
+ALTER TABLE public.tasks ADD COLUMN external_id uuid;
+ALTER TABLE public.tasks ADD CONSTRAINT taskflow_tasks_owner_external_key UNIQUE (user_id, external_id);
 
--- 1. Ajouter la colonne external_id à la table tasks
--- Cette colonne fournit un identifiant stable qui survive aux imports successifs
-ALTER TABLE tasks ADD COLUMN external_id UUID;
-
--- 2. Ajouter la contrainte UNIQUE composite (user_id, external_id)
--- Similaire à la contrainte sur categories(user_id, name)
--- Les tâches existantes auront external_id = NULL, ce qui est acceptable
--- Les nouveaux imports généreront une valeur UUID
-CREATE UNIQUE INDEX idx_tasks_user_external ON tasks(user_id, external_id);
-
--- 3. Mettre à jour les tâches existantes avec des external_id générés
--- Pour les tâches qui n'ont pas d'external_id (NULL), on peut générer une valeur
--- basée sur leur UUID primaire pour conserver l'unicité
-UPDATE tasks SET external_id = gen_random_uuid() WHERE external_id IS NULL;
-
--- 4. Mettre à jour le frontend pour inclure external_id dans les tâches invités
--- Cette modification permet le suivi d'import et l'idempotence
--- Voir app.js modifications ci-dessous
-
--- 5. Ajouter la politique RLS pour external_id (filtré par user_id)
--- Comme les autres colonnes, accessibilité filtrée par user_id
-CREATE POLICY "tasks_external_id_select_own" ON tasks
-    FOR SELECT TO authenticated
-    USING (auth.uid() = user_id);
-
--- 6. Vérifier l'intégrité après migration
--- S'assurer que toutes les tâches ont maintenant un external_id unique par utilisateur
-SELECT 
-    COUNT(*) AS total_tasks,
-    COUNT(external_id) AS tasks_with_external_id,
-    COUNT(DISTINCT user_id || '-' || external_id) AS unique_user_external_combos
-FROM tasks;
-
--- 7. Rollback procedure (NON APPLIQUÉE sans accord)
--- Si nécessaire, la colonne peut être supprimée avec ses données
--- DROP INDEX idx_tasks_user_external;
--- ALTER TABLE tasks DROP COLUMN external_id;
-
--- RÉMARKES IMPORTANTES :
--- - La contrainte UNIQUE permet l'idempotence : ré-importer le même external_id
---   met à jour la tâche existante au lieu de créer un doublon
--- - external_id NULL est acceptable pour les anciennes tâches (before migration)
--- - Les nouvelles tâches générées par l'import auront un external_id UUID
--- - Cette migration PREPARE la logique C02 mais n'implique pas encore
---   la modification complète du processus d'import (voir app.js)
--- - VALIDATION REQUISE avant application sur production
--- - AUCUNE donnée client n'est modifiée sans accord explicite
+CREATE FUNCTION public.import_guest_tasks(p_recipient_id uuid, p_tasks jsonb)
+RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $function$
+DECLARE owner_id uuid := auth.uid(); item jsonb; source public.tasks%ROWTYPE;
+        category_name text; target_id uuid;
+BEGIN
+    IF owner_id IS NULL OR owner_id IS DISTINCT FROM p_recipient_id THEN
+        RAISE EXCEPTION 'Invalid import destination' USING ERRCODE='42501';
+    END IF;
+    IF jsonb_typeof(p_tasks) IS DISTINCT FROM 'array' THEN
+        RAISE EXCEPTION 'Expected a task array' USING ERRCODE='22023';
+    END IF;
+    FOR item IN SELECT value FROM pg_catalog.jsonb_array_elements(p_tasks) ORDER BY value->>'category', value->>'external_id' LOOP
+        SELECT * INTO source FROM pg_catalog.jsonb_populate_record(NULL::public.tasks, item);
+        category_name := pg_catalog.btrim(item->>'category');
+        IF source.external_id IS NULL OR category_name IS NULL OR category_name='' OR
+            pg_catalog.char_length(category_name)>40 OR source.text IS NULL OR pg_catalog.btrim(source.text)='' THEN
+            RAISE EXCEPTION 'Invalid guest task' USING ERRCODE='22023';
+        END IF;
+        -- Un nouvel essai n’altère ni une tâche cloud modifiée ni sa catégorie.
+        IF EXISTS (SELECT 1 FROM public.tasks t WHERE t.user_id=owner_id AND t.external_id=source.external_id) THEN
+            CONTINUE;
+        END IF;
+        INSERT INTO public.categories (user_id,name) VALUES (owner_id,category_name)
+            ON CONFLICT (user_id,name) DO NOTHING;
+        SELECT c.id INTO STRICT target_id FROM public.categories c WHERE c.user_id=owner_id AND c.name=category_name;
+        INSERT INTO public.tasks (user_id,category_id,external_id,text,priority,completed,tags,due_date,due_time)
+        VALUES (owner_id,target_id,source.external_id,source.text,source.priority,source.completed,source.tags,source.due_date,source.due_time)
+        ON CONFLICT (user_id,external_id) DO NOTHING;
+    END LOOP;
+    RETURN true;
+END;
+$function$;
+REVOKE EXECUTE ON FUNCTION public.import_guest_tasks(uuid,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.import_guest_tasks(uuid,jsonb) TO authenticated;
+DO $migration$
+BEGIN
+    IF has_function_privilege('anon','public.import_guest_tasks(uuid,jsonb)','EXECUTE') THEN
+        RAISE EXCEPTION 'Unexpected anonymous RPC access';
+    END IF;
+END;
+$migration$;
+COMMIT;
