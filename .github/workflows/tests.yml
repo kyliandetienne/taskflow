@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        timezone: [UTC, Europe/Zurich, America/New_York, Asia/Tokyo]
+        timezone: [UTC, Europe/Zurich, America/Los_Angeles, Pacific/Kiritimati]
     env:
       TZ: ${{ matrix.timezone }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -27,10 +27,16 @@ jobs:
           TZ="$TZ" node --test tests/*.test.cjs
         timeout-minutes: 30
 
+      - name: Sanitize timezone for artifact name
+        run: |
+          sanitized="${TZ//\//_}"
+          echo "::set-output name=sanitized::$sanitized"
+        id: sanitize
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ matrix.timezone }}
+          name: test-results-${{ steps.sanitize.outputs.sanitized }}
           path: tests/
           retention-days: 30
