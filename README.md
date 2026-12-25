@@ -142,6 +142,30 @@ TaskFlow intègre plusieurs mécanismes de sécurité :
 
 ---
 
+## 🔧 Intégration Continue
+
+L'application dispose d'un workflow de tests de non-régression automatisé via GitHub Actions.
+
+### Configuration
+- Workflow : `.github/workflows/tests.yml`
+- Déclencheur : push et pull request sur la branche `work-taskflow-improvements`
+- Matrice de fuseauxhoraires : UTC, Europe/Zurich, America/Los_Angeles, Pacific/Kiritimati
+- 30 tests de non-régression exécutés à chaque pipeline
+- Artefacts de résultats disponibles par fuseauhoraire
+
+### Exécution locale
+Pour exécuter les tests en local dans un fuseauhoraire spécifique :
+\`\`\`bash
+TZ=Europe/Zurich node --test tests/*.test.cjs
+\`\`\`
+
+Tous les 30 tests doivent passer dans les 4 fuseauxhoraires avant toute fusion sur `work-taskflow-improvements`.
+
+### Rapport d'exécution récent
+- Dernier workflow réussi : [GitHub Actions #51700689433](https://github.com/kyliandetienne/taskflow/actions/runs/51700689433)
+- Couverture : 30/30 tests passant dans tous les fuseauxhoraires
+- Statut C15 : Validée
+
 ## 📝 Licence
 
 Ce projet est distribué sous licence Apache 2.0.

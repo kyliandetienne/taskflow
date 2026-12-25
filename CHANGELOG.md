@@ -20,7 +20,8 @@
 - Ajustements divers de l'interface utilisateur
 
 ### Notes
-- 30 tests de non-régression validés (workflow GitHub Actions sur 4 fuseauxhoraires) ; configuration CI versionnée via .github/workflows/tests.yml
+- 30 tests de non-régression validés (workflow GitHub Actions sur 4 fuseauxhoraires UTC, Europe/Zurich, America/Los_Angeles, Pacific/Kiritimati) ; configuration CI versionnée via .github/workflows/tests.yml
+- Ancien workflow test.yml supprimé (redondant avec tests.yml)
 - Configuration MCP conservée (tools.resources: false, tools.include: [list_tables])
 - Aucune modification Supabase, aucune donnée personnelle exposée
 - Projet Taskflow en phase de pré-production sur branche work-taskflow-improvements
