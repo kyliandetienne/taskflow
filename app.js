@@ -163,13 +163,13 @@ Object.assign(translations.pl, {
     taskUpdated: 'Zadanie zaktualizowane pomyślnie',
 });
 
-Object.assign(translations.fr, {"importGuest": "Importer les tâches invitées", "confirmGuestImport": "Copier les tâches invitées de ce navigateur vers le compte {account} ?", "guestImportSuccess": "Import terminé."});
-Object.assign(translations.en, {"importGuest": "Import guest tasks", "confirmGuestImport": "Copy guest tasks from this browser to account {account}?", "guestImportSuccess": "Import complete."});
-Object.assign(translations.it, {"importGuest": "Importa attività ospite", "confirmGuestImport": "Copiare le attività ospiti nel conto {account}?", "guestImportSuccess": "Importazione completata."});
-Object.assign(translations.de, {"importGuest": "Gastaufgaben importieren", "confirmGuestImport": "Gastaufgaben aus diesem Browser in das Konto {account} kopieren?", "guestImportSuccess": "Import abgeschlossen."});
-Object.assign(translations.es, {"importGuest": "Importar tareas de invitado", "confirmGuestImport": "¿Copiar las tareas de invitado al perfil {account}?", "guestImportSuccess": "Importación completada."});
-Object.assign(translations.pt, {"importGuest": "Importar tarefas de convidado", "confirmGuestImport": "Copiar as tarefas de convidado para a conta {account}?", "guestImportSuccess": "Importação concluída."});
-Object.assign(translations.pl, {"importGuest": "Importuj zadania gościa", "confirmGuestImport": "Skopiować zadania gościa z tej przeglądarki na konto {account}?", "guestImportSuccess": "Import zakończony."});
+Object.assign(translations.fr, {"importGuest": "Importer les tâches invitées", "confirmGuestImport": "Copier les tâches et catégories invitées de ce navigateur vers le compte {account} ?", "guestImportSuccess": "Import terminé."});
+Object.assign(translations.en, {"importGuest": "Import guest tasks", "confirmGuestImport": "Copy guest tasks and categories from this browser to account {account}?", "guestImportSuccess": "Import complete."});
+Object.assign(translations.it, {"importGuest": "Importa attività ospite", "confirmGuestImport": "Copiare le attività e le categorie ospiti nel conto {account}?", "guestImportSuccess": "Importazione completata."});
+Object.assign(translations.de, {"importGuest": "Gastaufgaben importieren", "confirmGuestImport": "Gastaufgaben und -kategorien aus diesem Browser in das Konto {account} kopieren?", "guestImportSuccess": "Import abgeschlossen."});
+Object.assign(translations.es, {"importGuest": "Importar tareas de invitado", "confirmGuestImport": "¿Copiar las tareas y categorías de invitado a la cuenta {account}?", "guestImportSuccess": "Importación completada."});
+Object.assign(translations.pt, {"importGuest": "Importar tarefas de convidado", "confirmGuestImport": "Copiar as tarefas e categorias de convidado para a conta {account}?", "guestImportSuccess": "Importação concluída."});
+Object.assign(translations.pl, {"importGuest": "Importuj zadania gościa", "confirmGuestImport": "Skopiować zadania i kategorie gościa z tej przeglądarki na konto {account}?", "guestImportSuccess": "Import zakończony."});
 
 Object.assign(translations.fr, {"allDates": "Toutes les dates", "thisWeek": "Cette semaine", "thisMonth": "Ce mois", "changeTheme": "Changer le thème", "chooseLanguage": "Choisir la langue"});
 Object.assign(translations.en, {"allDates": "All dates", "thisWeek": "This week", "thisMonth": "This month", "changeTheme": "Change theme", "chooseLanguage": "Choose language"});
@@ -1645,10 +1645,13 @@ async function handleExplicitGuestImport() {
         const user = data?.session?.user;
         if (error || user?.id !== userAtClick.id || !live()) return;
         if (!confirm(t('confirmGuestImport', {account: user.email || user.id}))) return;
-        const rows = await prepareGuestImport(live);
-        if (!rows || !live()) return;
-        if (!rows.length) return showToast(t('importEmpty'));
-        const result = await supabaseClient.rpc('import_guest_tasks', {p_recipient_id:user.id, p_tasks:rows});
+        const batch = await prepareGuestImport(live);
+        if (!batch || !live()) return;
+        const {rows,emptyCategories} = batch;
+        if (!rows.length && !emptyCategories.length) return showToast(t('importEmpty'));
+        const result = await supabaseClient.rpc('import_guest_tasks', {
+            p_recipient_id:user.id, p_tasks:rows, p_empty_categories:emptyCategories
+        });
         if (!live()) return;
         if (result.error) throw result.error;
         if (result.data !== true) throw Error('Unconfirmed import');
@@ -1670,7 +1673,8 @@ async function prepareGuestImport(live) {
     const prepare = () => {
         if (!live()) return null;
         const raw = JSON.parse(localStorage.getItem(storageKeys.tasks) ?? '[]');
-        if (!Array.isArray(raw)) throw Error('Invalid guest storage');
+        const names = JSON.parse(localStorage.getItem(storageKeys.categories) ?? '[]');
+        if (!Array.isArray(raw) || !Array.isArray(names)) throw Error('Invalid guest storage');
         const used = new Set();
         let changed = false;
         const rows = [];
@@ -1696,7 +1700,10 @@ async function prepareGuestImport(live) {
             });
         }
         if (changed) localStorage.setItem(storageKeys.tasks,JSON.stringify(raw));
-        return rows;
+        const populated = new Set(rows.map(row => row.category));
+        const emptyCategories = [...new Set(names.filter(name => typeof name === 'string')
+            .map(name => sanitizeText(name).slice(0,40)).filter(name => name && !populated.has(name)))];
+        return {rows,emptyCategories};
     };
     return locks ? locks.request('taskflow:guest-import-identities',prepare) : prepare();
 }

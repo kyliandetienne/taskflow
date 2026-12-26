@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- C02 : importer également les catégories invitées sans tâche, dans la transaction d’import.
+- Ajouter un précontrôle de métadonnées, la procédure de migration et un scénario de suppression de compte sur le schéma Auth fictif.
+
 - R01 : limiter les privilèges SQL et imposer un propriétaire commun à la tâche et à sa catégorie.
 - C02 : persister les identifiants invités avant l’import transactionnel, sans écraser les copies cloud.
 - C06 : supprimer la catégorie et ses tâches dans une seule RPC ; en l’absence des RPC, désactiver les opérations cloud concernées sans repli destructif.

@@ -65,3 +65,29 @@ test('C02/C06: pre-migration and unconfirmed deletion never fall back to unsafe 
     const no=boot({rpc:()=>({data:false})});await no.run("deleteCategory('Inbox')");
     assert.equal(no.run('tasks.length'),2);assert.equal(no.run('categories.length'),2);
 });
+
+
+test('C02: a guest category without tasks is imported without changing local storage', async () => {
+    let prompt;
+    const f = boot({confirm:message=>{prompt=message;return true;}});
+    f.data.set('todo-tasks','[]');
+    const stored = JSON.stringify(['Empty', 'Empty', 'Archive']);
+    f.data.set('todo-categories',stored);
+    await f.run('handleExplicitGuestImport()');
+    assert.equal(f.calls.length,1);
+    assert.equal(f.calls[0].name,'import_guest_tasks');
+    assert.match(prompt,/catégories.*demo@example\.invalid/);
+    assert.equal(f.calls[0].args.p_tasks.length,0);
+    assert.deepEqual(Array.from(f.calls[0].args.p_empty_categories),['Empty','Archive']);
+    assert.equal(f.data.get('todo-categories'),stored);
+    assert.equal(f.data.get('todo-tasks'),'[]');
+});
+
+test('C02: categories containing tasks are sent through the task part of the same RPC', async () => {
+    const f = boot();
+    f.data.set('todo-categories',JSON.stringify(['Inbox','Empty']));
+    await f.run('handleExplicitGuestImport()');
+    assert.equal(f.calls.length,1);
+    assert.equal(f.calls[0].args.p_tasks[0].category,'Inbox');
+    assert.deepEqual(Array.from(f.calls[0].args.p_empty_categories),['Empty']);
+});

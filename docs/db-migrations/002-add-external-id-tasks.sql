@@ -4,7 +4,7 @@ SET LOCAL search_path = pg_catalog;
 ALTER TABLE public.tasks ADD COLUMN external_id uuid;
 ALTER TABLE public.tasks ADD CONSTRAINT taskflow_tasks_owner_external_key UNIQUE (user_id, external_id);
 
-CREATE FUNCTION public.import_guest_tasks(p_recipient_id uuid, p_tasks jsonb)
+CREATE FUNCTION public.import_guest_tasks(p_recipient_id uuid, p_tasks jsonb, p_empty_categories jsonb DEFAULT '[]'::jsonb)
 RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
 AS $function$
 DECLARE owner_id uuid := auth.uid(); item jsonb; source public.tasks%ROWTYPE;
@@ -16,6 +16,18 @@ BEGIN
     IF jsonb_typeof(p_tasks) IS DISTINCT FROM 'array' THEN
         RAISE EXCEPTION 'Expected a task array' USING ERRCODE='22023';
     END IF;
+    IF jsonb_typeof(p_empty_categories) IS DISTINCT FROM 'array' THEN
+        RAISE EXCEPTION 'Expected a category array' USING ERRCODE='22023';
+    END IF;
+    FOR item IN SELECT DISTINCT value FROM pg_catalog.jsonb_array_elements(p_empty_categories) ORDER BY value LOOP
+        category_name := pg_catalog.btrim(item #>> '{}');
+        IF jsonb_typeof(item) IS DISTINCT FROM 'string' OR category_name IS NULL OR
+            category_name='' OR pg_catalog.char_length(category_name)>40 THEN
+            RAISE EXCEPTION 'Invalid guest category' USING ERRCODE='22023';
+        END IF;
+        INSERT INTO public.categories (user_id,name) VALUES (owner_id,category_name)
+            ON CONFLICT (user_id,name) DO NOTHING;
+    END LOOP;
     FOR item IN SELECT value FROM pg_catalog.jsonb_array_elements(p_tasks) ORDER BY value->>'category', value->>'external_id' LOOP
         SELECT * INTO source FROM pg_catalog.jsonb_populate_record(NULL::public.tasks, item);
         category_name := pg_catalog.btrim(item->>'category');
@@ -37,11 +49,11 @@ BEGIN
     RETURN true;
 END;
 $function$;
-REVOKE EXECUTE ON FUNCTION public.import_guest_tasks(uuid,jsonb) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.import_guest_tasks(uuid,jsonb) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.import_guest_tasks(uuid,jsonb,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.import_guest_tasks(uuid,jsonb,jsonb) TO authenticated;
 DO $migration$
 BEGIN
-    IF has_function_privilege('anon','public.import_guest_tasks(uuid,jsonb)','EXECUTE') THEN
+    IF has_function_privilege('anon','public.import_guest_tasks(uuid,jsonb,jsonb)','EXECUTE') THEN
         RAISE EXCEPTION 'Unexpected anonymous RPC access';
     END IF;
 END;

@@ -4,7 +4,7 @@ DO $$ BEGIN
         has_column_privilege('anon','public.tasks','category_id','REFERENCES') OR
         has_function_privilege('anon','public.delete_my_account()','EXECUTE') OR
         has_function_privilege('authenticated','public.handle_new_user()','EXECUTE') OR
-        has_function_privilege('anon','public.import_guest_tasks(uuid,jsonb)','EXECUTE') OR
+        has_function_privilege('anon','public.import_guest_tasks(uuid,jsonb,jsonb)','EXECUTE') OR
         has_function_privilege('anon','public.delete_owned_category(uuid,uuid)','EXECUTE') THEN
         RAISE EXCEPTION 'Unexpected effective ACL';
     END IF;
@@ -13,6 +13,7 @@ SET ROLE authenticated;
 SELECT set_config('taskflow.fixture_uid','10000000-0000-0000-0000-000000000001',false);
 DO $$
 DECLARE a uuid := auth.uid(); b uuid := '20000000-0000-0000-0000-000000000002';
+        updated_before timestamptz;
         b_cat uuid := 'bbbbbbbb-0000-0000-0000-000000000001';
         payload jsonb := '[{"external_id":"11111111-0000-0000-0000-000000000000","text":"Guest","priority":"B","completed":false,"tags":["fixture"],"category":"Import"}]';
 BEGIN
@@ -27,18 +28,28 @@ BEGIN
         SET CONSTRAINTS public.taskflow_tasks_category_owner_fkey IMMEDIATE;
         RAISE EXCEPTION 'Owner FK did not reject mismatch';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+    PERFORM public.import_guest_tasks(a,'[]','["Empty", "Empty"]');
+    PERFORM public.import_guest_tasks(a,'[]','["Empty"]');
+    IF (SELECT count(*) FROM public.categories WHERE name='Empty') <> 1 OR
+        EXISTS(SELECT 1 FROM public.tasks t JOIN public.categories c ON t.category_id=c.id WHERE c.name='Empty') THEN
+        RAISE EXCEPTION 'Empty category import was not idempotent';
+    END IF;
     PERFORM public.import_guest_tasks(a,payload);
+    SELECT updated_at INTO STRICT updated_before FROM public.tasks WHERE external_id='11111111-0000-0000-0000-000000000000';
     UPDATE public.tasks SET text='Cloud edit' WHERE external_id='11111111-0000-0000-0000-000000000000';
+    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Cloud edit' AND updated_at>updated_before) THEN
+        RAISE EXCEPTION 'Update trigger did not advance the timestamp';
+    END IF;
     PERFORM public.import_guest_tasks(a,payload);
     IF (SELECT count(*) FROM public.tasks WHERE external_id IS NOT NULL) <> 1 OR
        NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Cloud edit') THEN RAISE EXCEPTION 'Retry changed cloud data'; END IF;
     BEGIN
         PERFORM public.import_guest_tasks(a, '[
             {"external_id":"22222222-0000-0000-0000-000000000000","text":"first","priority":"A","completed":false,"tags":[],"category":"New"},
-            {"external_id":"33333333-0000-0000-0000-000000000000","text":"second","priority":"Z","completed":false,"tags":[],"category":"New"}]');
+            {"external_id":"33333333-0000-0000-0000-000000000000","text":"second","priority":"Z","completed":false,"tags":[],"category":"New"}]', '["Empty rollback"]');
         RAISE EXCEPTION 'Invalid batch accepted';
     EXCEPTION WHEN check_violation THEN NULL; END;
-    IF EXISTS(SELECT 1 FROM public.categories WHERE name='New') OR EXISTS(SELECT 1 FROM public.tasks WHERE text='first') THEN RAISE EXCEPTION 'Partial import'; END IF;
+    IF EXISTS(SELECT 1 FROM public.categories WHERE name IN ('New','Empty rollback')) OR EXISTS(SELECT 1 FROM public.tasks WHERE text='first') THEN RAISE EXCEPTION 'Partial import'; END IF;
 END; $$;
 RESET ROLE;
 CREATE FUNCTION public.fixture_reject_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='fixture rollback'; END; $$;
@@ -62,5 +73,35 @@ DO $$ BEGIN
     IF EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy A') OR EXISTS(SELECT 1 FROM public.categories WHERE name='A') OR
        NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy B') OR NOT EXISTS(SELECT 1 FROM public.categories WHERE name='B') THEN
         RAISE EXCEPTION 'Wrong final deletion scope';
+    END IF;
+END; $$;
+
+-- Execute the synthetic Auth cascade with populated categories still attached.
+DO $$ BEGIN
+    IF (SELECT count(*) FROM public.profiles) <> 2 THEN RAISE EXCEPTION 'Signup trigger did not seed both profiles'; END IF;
+END; $$;
+SET ROLE anon;
+DO $$ BEGIN
+    BEGIN PERFORM public.delete_my_account(); RAISE EXCEPTION 'Anonymous account deletion unexpectedly executed';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END; $$;
+RESET ROLE;
+SET ROLE authenticated;
+DO $$ BEGIN
+    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Cloud edit') OR
+       NOT EXISTS(SELECT 1 FROM public.categories WHERE name='Import') THEN RAISE EXCEPTION 'Missing populated category before account deletion'; END IF;
+END; $$;
+SELECT public.delete_my_account();
+RESET ROLE;
+DO $$
+DECLARE a uuid := '10000000-0000-0000-0000-000000000001'; b uuid := '20000000-0000-0000-0000-000000000002';
+BEGIN
+    IF EXISTS(SELECT 1 FROM auth.users WHERE id=a) OR EXISTS(SELECT 1 FROM public.profiles WHERE id=a) OR
+       EXISTS(SELECT 1 FROM public.categories WHERE user_id=a) OR EXISTS(SELECT 1 FROM public.tasks WHERE user_id=a) THEN
+        RAISE EXCEPTION 'Account cascade left owned rows';
+    END IF;
+    IF NOT EXISTS(SELECT 1 FROM auth.users WHERE id=b) OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=b) OR
+       NOT EXISTS(SELECT 1 FROM public.categories WHERE user_id=b) OR NOT EXISTS(SELECT 1 FROM public.tasks WHERE user_id=b) THEN
+        RAISE EXCEPTION 'Account cascade affected another owner';
     END IF;
 END; $$;
