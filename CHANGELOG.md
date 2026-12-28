@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- R01 : qualifier les résultats du précontrôle, documenter la sauvegarde locale avec Auth et préciser les conditions de gel et de réouverture des écritures.
+
 - R01 : documenter les critères de passage et ajouter un précontrôle d’intégrité en lecture seule qui ne retourne que des booléens.
 
 - R01 : aligner la fixture PostgreSQL sur les fonctions et contraintes Auth relevées, et vérifier `now()` à l’échelle de la transaction.
