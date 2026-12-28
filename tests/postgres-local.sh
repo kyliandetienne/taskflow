@@ -11,6 +11,14 @@ trap '"$bin/pg_ctl" -D "$cluster/db" -m immediate stop >/dev/null 2>&1 || true; 
 psql() { env -i PATH="$PATH" "$bin/psql" -X -v ON_ERROR_STOP=1 --host="$cluster" --dbname=postgres --username="$(id -un)" "$@"; }
 psql -f tests/postgres-fixture.sql
 psql -f docs/db-migrations/preflight-readonly.sql
+psql -At -f docs/db-migrations/preflight-integrity-readonly.sql > "$cluster/preflight"
+grep -Fx 't|t|t' "$cluster/preflight" >/dev/null
+# On the legacy synthetic schema, inject a cross-owner reference.
+# The preflight owns its transaction; insert and remove the synthetic row separately.
+psql -c "INSERT INTO public.tasks (user_id,category_id,text,priority,completed,tags) VALUES ('10000000-0000-0000-0000-000000000001','bbbbbbbb-0000-0000-0000-000000000001','fixture mismatch','B',false,'{}');"
+psql -At -f docs/db-migrations/preflight-integrity-readonly.sql > "$cluster/preflight"
+grep -Fx 't|t|f' "$cluster/preflight" >/dev/null
+psql -c "DELETE FROM public.tasks WHERE text='fixture mismatch';"
 # Reject inherited excess rather than committing a partial or global change.
 psql -c 'GRANT TRUNCATE ON TABLE public.tasks TO taskflow_fixture_parent;'
 if psql -f docs/db-migrations/001-reduce-privileges.sql >"$cluster/expected-rejection" 2>&1; then

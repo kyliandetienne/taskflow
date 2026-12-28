@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- R01 : documenter les critères de passage et ajouter un précontrôle d’intégrité en lecture seule qui ne retourne que des booléens.
+
 - R01 : aligner la fixture PostgreSQL sur les fonctions et contraintes Auth relevées, et vérifier `now()` à l’échelle de la transaction.
 
 - C02 : importer également les catégories invitées sans tâche, dans la transaction d’import.
