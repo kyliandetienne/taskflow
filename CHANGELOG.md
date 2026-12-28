@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- R01 : aligner la fixture PostgreSQL sur les fonctions et contraintes Auth relevées, et vérifier `now()` à l’échelle de la transaction.
+
 - C02 : importer également les catégories invitées sans tâche, dans la transaction d’import.
 - Ajouter un précontrôle de métadonnées, la procédure de migration et un scénario de suppression de compte sur le schéma Auth fictif.
 

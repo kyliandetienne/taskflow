@@ -9,6 +9,30 @@ DO $$ BEGIN
         RAISE EXCEPTION 'Unexpected effective ACL';
     END IF;
 END; $$;
+-- Check the audited signup trigger and profile constraints without leaving extra users.
+BEGIN;
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id='10000000-0000-0000-0000-000000000001'
+                   AND username='alice_qa' AND display_name='Fixture A') OR
+       NOT EXISTS (SELECT 1 FROM public.profiles WHERE id='20000000-0000-0000-0000-000000000002'
+                   AND username='bobtest' AND display_name='bobtest') THEN
+        RAISE EXCEPTION 'Wrong profile fields from Auth metadata or email';
+    END IF;
+    INSERT INTO auth.users (id,email) VALUES ('30000000-0000-0000-0000-000000000003','x@example.invalid');
+    IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id='30000000-0000-0000-0000-000000000003'
+                   AND username='user_30000000' AND display_name='user_30000000') THEN
+        RAISE EXCEPTION 'Missing fallback profile name';
+    END IF;
+    BEGIN
+        INSERT INTO auth.users (id,email) VALUES ('40000000-0000-0000-0000-000000000004','Alice_QA@example.invalid');
+        RAISE EXCEPTION 'Duplicate profile username accepted';
+    EXCEPTION WHEN unique_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO auth.users (id,email) VALUES ('50000000-0000-0000-0000-000000000005',repeat('x',25)||'@example.invalid');
+        RAISE EXCEPTION 'Overlong profile username accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+END; $$;
+ROLLBACK;
 SET ROLE authenticated;
 SELECT set_config('taskflow.fixture_uid','10000000-0000-0000-0000-000000000001',false);
 DO $$
@@ -35,10 +59,22 @@ BEGIN
         RAISE EXCEPTION 'Empty category import was not idempotent';
     END IF;
     PERFORM public.import_guest_tasks(a,payload);
+    -- now() is fixed for this transaction. Compare a seeded old row with transaction_timestamp(),
+    -- not the timestamp of a task inserted moments earlier in the very same transaction.
+    SELECT updated_at INTO STRICT updated_before FROM public.tasks WHERE text='Legacy A';
+    UPDATE public.tasks SET priority='C' WHERE text='Legacy A';
+    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy A' AND priority='C'
+                  AND updated_at=transaction_timestamp() AND updated_at>updated_before) THEN
+        RAISE EXCEPTION 'Update trigger did not replace the seeded timestamp with the transaction time';
+    END IF;
+    UPDATE public.tasks SET priority='A' WHERE text='Legacy A';
+    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Legacy A' AND priority='A' AND updated_at=transaction_timestamp()) THEN
+        RAISE EXCEPTION 'Second update changed the transaction timestamp';
+    END IF;
     SELECT updated_at INTO STRICT updated_before FROM public.tasks WHERE external_id='11111111-0000-0000-0000-000000000000';
     UPDATE public.tasks SET text='Cloud edit' WHERE external_id='11111111-0000-0000-0000-000000000000';
-    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Cloud edit' AND updated_at>updated_before) THEN
-        RAISE EXCEPTION 'Update trigger did not advance the timestamp';
+    IF NOT EXISTS(SELECT 1 FROM public.tasks WHERE text='Cloud edit' AND updated_at=updated_before) THEN
+        RAISE EXCEPTION 'Import and edit in the same transaction should share the timestamp';
     END IF;
     PERFORM public.import_guest_tasks(a,payload);
     IF (SELECT count(*) FROM public.tasks WHERE external_id IS NOT NULL) <> 1 OR
