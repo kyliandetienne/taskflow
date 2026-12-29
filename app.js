@@ -211,6 +211,14 @@ translations.es.cloudMigrationRequired = "Esta operación en la nube requiere ac
 translations.pt.cloudMigrationRequired = "Esta operação na nuvem requer uma atualização do servidor. Os seus dados são preservados.";
 translations.pl.cloudMigrationRequired = "Ta operacja w chmurze wymaga aktualizacji serwera. Twoje dane pozostają zachowane.";
 
+Object.assign(translations.fr, {"taskFilters": "Filtres des tâches", "taskPriorityLabel": "Priorité de la tâche", "optionalDueDate": "Échéance (facultative)", "allTasksAndReset": "Toutes · réinitialiser les filtres"});
+Object.assign(translations.en, {"taskFilters": "Task filters", "taskPriorityLabel": "Task priority", "optionalDueDate": "Due date (optional)", "allTasksAndReset": "All · reset filters"});
+Object.assign(translations.it, {"taskFilters": "Filtri attività", "taskPriorityLabel": "Priorità dell’attività", "optionalDueDate": "Scadenza (facoltativa)", "allTasksAndReset": "Tutte · azzera filtri"});
+Object.assign(translations.de, {"taskFilters": "Aufgabenfilter", "taskPriorityLabel": "Aufgabenpriorität", "optionalDueDate": "Fälligkeitsdatum (optional)", "allTasksAndReset": "Alle · Filter zurücksetzen"});
+Object.assign(translations.es, {"taskFilters": "Filtros de tareas", "taskPriorityLabel": "Prioridad de la tarea", "optionalDueDate": "Fecha límite (opcional)", "allTasksAndReset": "Todas · restablecer filtros"});
+Object.assign(translations.pt, {"taskFilters": "Filtros de tarefas", "taskPriorityLabel": "Prioridade da tarefa", "optionalDueDate": "Prazo (opcional)", "allTasksAndReset": "Todas · repor filtros"});
+Object.assign(translations.pl, {"taskFilters": "Filtry zadań", "taskPriorityLabel": "Priorytet zadania", "optionalDueDate": "Termin (opcjonalny)", "allTasksAndReset": "Wszystkie · zresetuj filtry"});
+
 const storageKeys = {
     categories: 'todo-categories',
     tasks: 'todo-tasks',
@@ -313,7 +321,7 @@ let currentProfile = null;
 let currentMode = 'guest';
 let authInitialized = false;
 let taskWaitingEdit = null;
-let filterPriority = 'all';
+let filterPriority = '';
 let filterTag = '';
 let filterDueDate = '';
 
@@ -390,10 +398,21 @@ async function initializeAuth() {
 }
 
 async function setCloudUser(user) {
+    if (!isCloudMode() || currentUser.id !== user.id) {
+        // Switch the live view, not the browser's saved guest workspace.
+        currentProfile = null;
+        categories = [];
+        tasks = [];
+        categoryMap = new Map();
+        selectTaskCategory(null);
+    }
     currentUser = user;
     currentMode = 'cloud';
+    renderAll();
     await loadProfile();
+    if (currentUser !== user) return;
     await loadCloudData();
+    if (currentUser !== user) return;
     showMainApp();
     updateAuthUI();
     renderAll();
@@ -425,11 +444,17 @@ function bindEvents() {
     });
 
     categoryDropdown.addEventListener('change', (event) => {
-        currentCategory = event.target.value || null;
-        currentFilter = 'all';
-        resetFilterButtons();
+        selectTaskCategory(event.target.value || null);
         renderAll();
     });
+
+    for (const [dateId, timeId] of [['dueDateInput','dueTimeInput'], ['editTaskDueDate','editTaskDueTime']]) {
+        const date = document.getElementById(dateId);
+        const time = document.getElementById(timeId);
+        date.addEventListener('input', () => {
+            if (!date.value) time.value = '';
+        });
+    }
 
     addBtn.addEventListener('click', () => addTask());
     taskInput.addEventListener('keydown', (event) => {
@@ -438,9 +463,11 @@ function bindEvents() {
 
     filterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-            currentFilter = btn.dataset.filter;
-            filterBtns.forEach((button) => button.classList.remove('active'));
-            btn.classList.add('active');
+            if (btn.dataset.filter === 'all') resetTaskFilters();
+            else {
+                currentFilter = btn.dataset.filter;
+                updateFilterButtons();
+            }
             renderTasks();
         });
     });
@@ -458,7 +485,7 @@ function bindEvents() {
             filterPriority = event.target.value;
             renderTasks();
         });
-        priorityFilter.value = filterPriority || 'all';
+        priorityFilter.value = filterPriority;
     }
 
     const tagFilterInput = document.getElementById('tagFilter');
@@ -467,14 +494,7 @@ function bindEvents() {
             filterTag = event.target.value;
             renderTasks();
         });
-        const availableTags = new Set(tasks.flatMap(t => t.tags || []));
-        const savedTagFilter = localStorage.getItem(storageKeys.tagFilter);
-        if (savedTagFilter && availableTags.has(savedTagFilter)) {
-            tagFilterInput.value = savedTagFilter;
-            filterTag = savedTagFilter;
-        } else if (filterTag) {
-            tagFilterInput.value = filterTag;
-        }
+
     }
 
     const dueDateFilter = document.getElementById('dueDateFilter');
@@ -661,11 +681,13 @@ function setAuthLoading(isLoading) {
 async function loadProfile() {
     if (!isCloudMode()) return;
 
+    const user = currentUser;
     const { data, error } = await supabaseClient
         .from('profiles')
         .select('username, display_name')
-        .eq('id', currentUser.id)
+        .eq('id', user.id)
         .maybeSingle();
+    if (currentUser !== user) return;
 
     if (error) {
         console.warn('Profile load error', error);
@@ -700,6 +722,7 @@ function isCloudMode() {
 }
 
 function loadLocalData() {
+    selectTaskCategory(null);
     categoryMap = new Map();
     categories = readJson(storageKeys.categories, []).map(sanitizeText).filter(Boolean).slice(0, 100);
     tasks = readJson(storageKeys.tasks, []).map(normalizeTask);
@@ -738,8 +761,8 @@ async function readCloudPages(table, columns, owner, live) {
 
 async function loadCloudData() {
     if (!isCloudMode()) return false;
-    const owner = currentUser.id, version = ++cloudLoadVersion;
-    const live = () => isCloudMode() && currentUser.id === owner && version === cloudLoadVersion;
+    const user = currentUser, owner = user.id, version = ++cloudLoadVersion;
+    const live = () => isCloudMode() && currentUser === user && version === cloudLoadVersion;
     cloudState = 'loading'; renderCloudState();
     try {
         const byCreated = (x,y) => (Date.parse(x.created_at) || 0) - (Date.parse(y.created_at) || 0);
@@ -824,11 +847,13 @@ async function addCategory() {
     }
 
     if (isCloudMode()) {
+        const user = currentUser;
         const { data, error } = await supabaseClient
             .from('categories')
-            .insert({ user_id: currentUser.id, name: categoryName })
+            .insert({ user_id: user.id, name: categoryName })
             .select('id, name')
             .single();
+        if (!isCloudMode() || currentUser !== user) return;
 
         if (error) {
             showToast(t('cloudSaveError'));
@@ -840,7 +865,7 @@ async function addCategory() {
     }
 
     categories.push(categoryName);
-    currentCategory = categoryName;
+    selectTaskCategory(categoryName);
     newCategoryInput.value = '';
     newCategoryForm.hidden = true;
     if (!isCloudMode()) saveLocalData();
@@ -911,9 +936,7 @@ function renderCategories() {
         btn.appendChild(deleteIcon);
 
         btn.addEventListener('click', () => {
-            currentCategory = category;
-            currentFilter = 'all';
-            resetFilterButtons();
+            selectTaskCategory(category);
             renderAll();
         });
 
@@ -936,10 +959,27 @@ function renderCategories() {
     categoryDropdown.value = currentCategory || '';
 }
 
-function resetFilterButtons() {
+function updateFilterButtons() {
     filterBtns.forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.filter === 'all');
+        const selected = btn.dataset.filter === currentFilter;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
     });
+}
+
+function resetTaskFilters() {
+    currentFilter = 'all';
+    filterPriority = filterTag = filterDueDate = '';
+    for (const id of ['searchTextInput', 'priorityFilter', 'tagFilter', 'dueDateFilter']) {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+    }
+    updateFilterButtons();
+}
+
+function selectTaskCategory(category) {
+    currentCategory = category;
+    resetTaskFilters();
 }
 
 function updateCategoryDisplay() {
@@ -991,6 +1031,7 @@ async function addTask() {
     };
 
     if (isCloudMode()) {
+        const user = currentUser;
         const categoryId = categoryMap.get(currentCategory);
         if (!categoryId) {
             showToast(t('selectCategoryAlert'));
@@ -1000,7 +1041,7 @@ async function addTask() {
         const { data, error } = await supabaseClient
             .from('tasks')
             .insert({
-                user_id: currentUser.id,
+                user_id: user.id,
                 category_id: categoryId,
                 text: task.text,
                 priority: task.priority,
@@ -1011,6 +1052,7 @@ async function addTask() {
             })
             .select('id, created_at')
             .single();
+        if (!isCloudMode() || currentUser !== user) return;
 
         if (error) {
             showToast(t('cloudSaveError'));
@@ -1255,7 +1297,7 @@ function getVisibleTasks() {
 
     // ✅ Filtre recherche textuelle sur titre + tags + catégoies
     const searchInput = document.getElementById('searchTextInput');
-    const searchQuery = searchInput ? searchInput.value.toLowerCase() : '';
+    const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
     if (searchQuery) {
         categoryTasks = categoryTasks.filter(task =>
             task.text.toLowerCase().includes(searchQuery) ||
@@ -1470,7 +1512,7 @@ function validateDueDateTime(dueDate, dueTime) {
     const today = getTodayIso();
     if (dueDate < today) return { valid: false, messageKey: 'dueDateInPast' };
     if (dueDate > today) return { valid: true };
-    if (!dueTime) return { valid: false, messageKey: 'dueTodayNeedsTime' };
+    if (!dueTime) return { valid: true };
     if (isDeadlinePast(dueDate, dueTime)) return { valid: false, messageKey: 'dueTimeInPast' };
     return { valid: true };
 }
@@ -1636,8 +1678,7 @@ async function deleteAccount() {
         categories = [];
         tasks = [];
         categoryMap = new Map();
-        currentCategory = null;
-        currentFilter = 'all';
+        selectTaskCategory(null);
 
         if (supabaseClient) {
             await supabaseClient.auth.signOut();

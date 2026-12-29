@@ -204,7 +204,7 @@
                 <div class="input-section" id="inputSection" hidden>
                     <input type="text" id="taskInput" class="task-input" data-i18n-placeholder="taskPlaceholder" placeholder="Ajouter une nouvelle tâche..." autocomplete="off" maxlength="160">
                     <label class="field-group due-date-field">
-                        <span data-i18n="dueDateLabel">Échéance</span>
+                        <span data-i18n="optionalDueDate">Échéance (facultative)</span>
                         <input type="date" id="dueDateInput" class="date-input">
                     </label>
                     <label class="field-group due-time-field">
@@ -212,22 +212,28 @@
                         <select id="dueTimeInput" class="time-input"></select>
                     </label>
                     <input type="text" id="tagsInput" class="tags-input" data-i18n-placeholder="tagsPlaceholder" placeholder="Tags : urgent, maison, école, travail, projet..." autocomplete="off" maxlength="120">
-                    <select id="prioritySelect" class="priority-select">
-                        <option value="B" data-i18n="priorityMedium">Priorité B - Moyenne</option>
-                        <option value="A" data-i18n="priorityHigh">Priorité A - Haute</option>
-                        <option value="C" data-i18n="priorityLow">Priorité C - Basse</option>
-                    </select>
+                    <label class="field-group">
+                        <span data-i18n="taskPriorityLabel">Priorité de la tâche</span>
+                        <select id="prioritySelect" class="priority-select">
+                            <option value="B" data-i18n="priorityMedium">Priorité B - Moyenne</option>
+                            <option value="A" data-i18n="priorityHigh">Priorité A - Haute</option>
+                            <option value="C" data-i18n="priorityLow">Priorité C - Basse</option>
+                        </select>
+                    </label>
                     <button id="addBtn" class="add-btn" type="button" data-i18n="addTask">Ajouter</button>
                 </div>
 
-                <div class="filter-section" id="filterSection" hidden>
+                <section class="filter-section" id="filterSection" aria-labelledby="filterHeading" hidden>
+                    <h3 id="filterHeading" data-i18n="taskFilters">Filtres des tâches</h3>
                     <!-- ✅ Recherche textuelle (input inline avec placeholder vide par défaut) -->
-                    <input 
-                        type="text" 
-                        id="searchTextInput" 
+                    <input
+                        type="text"
+                        id="searchTextInput"
+                        autocomplete="off"
+                        data-i18n-aria-label="searchPlaceholder"
                         class="search-input"
                         data-i18n-placeholder="searchPlaceholder" />
-                    
+
                     <!-- ✅ Filtres en ligne (priorité, tag, échéance) -->
                     <label for="priorityFilter" class="field-group priority-filter-field">
                         <span data-i18n="filterPriorityLabel">Priorité</span>
@@ -258,11 +264,11 @@
 
                     <!-- Boutons filtre existants -->
                     <div class="filter-buttons" style="display:flex; gap: 5px;">
-                        <button class="filter-btn active" type="button" data-filter="all" data-i18n="all">Toutes</button>
+                        <button class="filter-btn active" type="button" data-filter="all" data-i18n="allTasksAndReset" aria-pressed="true">Toutes · réinitialiser les filtres</button>
                         <button class="filter-btn" type="button" data-filter="active" data-i18n="active">Actives</button>
                         <button class="filter-btn" type="button" data-filter="completed" data-i18n="completed">Terminées</button>
                     </div>
-                </div>
+                </section>
 
                 <ul id="taskList" class="task-list"></ul>
 
@@ -321,19 +327,19 @@
     <!-- ✅ Modal édition tâche - Phase 1.2 -->
     <div id="editTaskModal" class="modal task-modal" role="dialog" aria-labelledby="editTaskModalTitle" aria-label="Modifier la tâche">
         <div class="modal-backdrop" data-close-modal></div>
-        <div class="modal-card"> 
+        <div class="modal-card">
             <!-- ✅ Modal header -->
-            
+
     <h2 id="editTaskModalTitle" data-i18n="editTaskTitle">Éditer une tâche</h2>
             <p id="editTaskDescription" class="muted-text"></p>
-            
+
             <!-- ✅ Form éditeur tâche avec tous les champs modifiables -->
             <div class="edit-form">
                 <div class="form-group">
                     <label for="editTaskText" data-i18n="taskLabel">Tâche</label>
                     <input type="text" id="editTaskText" class="task-input edit-text-field" data-i18n-placeholder="taskPlaceholder" placeholder="" maxlength="160" />
                 </div>
-                
+
                 <div class="form-group">
                     <p class="field-kicker" style="margin-bottom:5px; margin-left: 2px;" data-i18n="priorityLabel">Priorité</p>
                     <select id="editTaskPriority" class="priority-select edit-priority-field">
@@ -349,7 +355,7 @@
                 </div>
 
                 <div class="form-group due-date-field">
-                    <label for="editTaskDueDate" data-i18n="dueDateLabel">Échéance</label>
+                    <label for="editTaskDueDate" data-i18n="optionalDueDate">Échéance (facultative)</label>
                     <input type="date" id="editTaskDueDate" class="date-input edit-due-date-field" />
                 </div>
 
