@@ -156,3 +156,9 @@ Vous pouvez :
 Vous devez cependant respecter les conditions de la licence, notamment conserver les mentions de licence et de copyright.
 
 Voir le fichier `LICENSE` pour plus de détails.
+
+## Candidat frontend (sans migration)
+
+Ce candidat fonctionne avec les tables, colonnes et RPC déjà utilisées par `main`. Il n’exécute ni migration ni nouvelle RPC. Afin de ne pas réactiver l’import non idempotent ou une suppression en deux requêtes, l’import invité → cloud et la suppression d’une catégorie **cloud** sont temporairement indisponibles ; le bouton explique le blocage sans écrire de données. Les catégories locales restent supprimables. La suppression du compte existante ne touche pas aux données invitées sur cet appareil.
+
+Tests sans installation de dépendances : `node --check app.js` puis `node --test tests/*.test.cjs`.
