@@ -335,6 +335,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await initializeAuth();
     checkDueNotifications();
     setInterval(checkDueNotifications, 60 * 1000);
+    setInterval(refreshDeadlineView, 30 * 1000);
 });
 
 function initializeSupabaseClient() {
@@ -380,12 +381,20 @@ async function initializeAuth() {
         renderAll();
     }
 
-    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    let authEventVersion = 0;
+    supabaseClient.auth.onAuthStateChange((event, session) => {
         if (!authInitialized) return;
-        if (event === 'SIGNED_IN' && session && session.user) {
-            await setCloudUser(session.user);
+        if (event === 'SIGNED_IN' && session?.user?.id) {
+            const version = ++authEventVersion;
+            const user = session.user;
+            // Return before using the SDK again; its Auth event can hold the session lock.
+            setTimeout(() => {
+                if (version !== authEventVersion || (isCloudMode() && currentUser.id === user.id)) return;
+                setCloudUser(user).catch(error => console.warn('Cloud session initialization failed', error));
+            }, 0);
         }
         if (event === 'SIGNED_OUT') {
+            ++authEventVersion;
             currentUser = null;
             currentProfile = null;
             currentMode = 'guest';
@@ -631,7 +640,7 @@ async function submitCredentials(signup) {
             showToast(t('noActiveSession'));
             return;
         }
-        await setCloudUser(user);
+        if (!isCloudMode() || currentUser.id !== user.id) await setCloudUser(user);
         if (currentUser?.id === user.id) showToast(t('loginSuccess'));
     } catch (error) {
         showToast(t('authError', {message:error.message}));
@@ -1259,16 +1268,21 @@ async function updateTaskFromEditForm() {
     const updatedTask = { ...originalTask, text, priority, tags, dueDate, dueTime, completed };
 
     if (isCloudMode() && supabaseClient) {
+        const user = currentUser;
         try {
             const updateData = { text: updatedTask.text, priority: updatedTask.priority, tags: updatedTask.tags, due_date: updatedTask.dueDate || null, due_time: updatedTask.dueTime || null, completed: updatedTask.completed };
-            const { data, error } = await supabaseClient.from('tasks').update(updateData).eq('id', taskWaitingEdit).eq('user_id', currentUser.id).select('id');
+            const { data, error } = await supabaseClient.from('tasks').update(updateData).eq('id', originalTask.id).eq('user_id', user.id).select('id');
+            if (currentUser !== user || !isCloudMode()) return;
             if (error) throw error;
             if (data?.length !== 1 || data[0].id !== originalTask.id) throw new Error('Aucune ligne modifiée');
-            tasks[taskIndex] = updatedTask;
+            const index = tasks.findIndex(task => task.id === originalTask.id);
+            if (index === -1) return;
+            tasks[index] = updatedTask;
             // ✅ NE PAS sauvegarder en localStorage en mode cloud (données source = Supabase)
             renderAll();
             showToast(t('taskUpdated'));
         } catch (err) {
+            if (currentUser !== user || !isCloudMode()) return;
             console.error('Erreur sauvegarde cloud:', err);
             showToast(t('cloudSaveError', { message: err.message }));
             return;
@@ -1279,7 +1293,7 @@ async function updateTaskFromEditForm() {
         renderAll();
         showToast(t('taskUpdated'));
     }
-    closeEditTaskModal();
+    if (taskWaitingEdit === originalTask.id) closeEditTaskModal();
 }
 
 
@@ -1352,7 +1366,24 @@ function getVisibleTasks() {
     return categoryTasks;
 }
 
+let renderedDeadlineState;
+
+function getDeadlineRenderState() {
+    // The calendar day also changes relative filters and the Today/Tomorrow labels.
+    return JSON.stringify([getTodayIso(), tasks.filter(task =>
+        currentCategory && task.category === currentCategory && !task.completed &&
+        isDeadlinePast(task.dueDate, task.dueTime)
+    ).map(task => task.id)]);
+}
+
+function refreshDeadlineView() {
+    if (document.hidden) return;
+    if (renderedDeadlineState !== getDeadlineRenderState()) renderTasks();
+    updateDashboard();
+}
+
 function renderTasks() {
+    renderedDeadlineState = getDeadlineRenderState();
     taskList.innerHTML = '';
 
     if (!currentCategory) {
@@ -1776,7 +1807,10 @@ function resetPomodoro() {
 }
 
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) syncPomodoro();
+    if (!document.hidden) {
+        syncPomodoro();
+        refreshDeadlineView();
+    }
 });
 
 function updateTimerDisplay() {

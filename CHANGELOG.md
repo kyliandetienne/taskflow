@@ -8,3 +8,5 @@
 - Suspend explicitement l’import invité → cloud et la suppression de catégorie cloud, sans toucher aux données. Les migrations et RPC correspondantes restent dans la PR nº 3.
 - Réinitialise les filtres au changement de catégorie, distingue les filtres du formulaire et corrige leur contraste dans les deux thèmes.
 - Clarifie l’échéance facultative en création et édition et isole l’espace invité des retours tardifs de création cloud, sans effacer ses données.
+- Évite un double chargement lors de l’inscription et protège l’espace invité contre une édition cloud qui répond après déconnexion.
+- Actualise les échéances, les filtres et les statistiques sans recharger les données cloud.
