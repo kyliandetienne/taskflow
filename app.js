@@ -1,6 +1,6 @@
 const translations = {
     fr: {
-        appLabel: 'Productivité', title: 'TaskFlow', subtitle: 'Organisez vos tâches avec catégories, priorités, tags, échéances et Pomodoro.', themeButton: 'Thème', languageLabel: 'Langue',
+        appLabel: 'Productivité', title: 'TaskFlow', subtitle: 'Organisez vos tâches avec catégories, priorités, tags, échéances et Pomodoro.', themeButton: 'Thème', languageLabel: 'Langue', save: 'Enregistrer', accountExistsPleaseLogin: 'Compte existant : veuillez vous connecter.', accountCreatedEmailVerify: 'Compte créé. Veuillez vérifier votre email : {email}.', uncompletedSignupError: 'Échec de création de compte : message inconnu.',
         dashboardKicker: 'Vue globale', dashboardTitle: 'Dashboard', totalTasks: 'Total', activeTasks: 'Actives', completedTasks: 'Terminées', overdue: 'En retard', dueToday: "Aujourd'hui", progressTitle: 'Progression', priorityTitle: 'Répartition des priorités',
         categoryKicker: 'Organisation', categoryTitle: 'Catégories', addCategory: 'Ajouter', newCategoryPlaceholder: 'Nom de la catégorie...', create: 'Créer', cancel: 'Annuler', currentCategory: 'Catégorie actuelle', selectCategory: 'Sélectionnez une catégorie',
         taskKicker: 'Liste de travail', inputTitle: 'Nouvelle tâche', taskPlaceholder: 'Ajouter une nouvelle tâche...', dueDateLabel: 'Échéance', tagsPlaceholder: 'Tags : urgent, maison, école, travail, projet...', priorityMedium: 'Priorité B - Moyenne', priorityHigh: 'Priorité A - Haute', priorityLow: 'Priorité C - Basse', addTask: 'Ajouter',
@@ -13,7 +13,7 @@ const translations = {
         taskAdded: 'Tâche ajoutée', taskDeleted: 'Tâche supprimée', priorityUpdated: 'Priorité mise à jour', progressText: '{done} sur {total} tâches terminées.', noProgress: 'Aucune tâche pour le moment.', categoryStats: '{active} active(s) • {completed} terminée(s)', notificationTitle: 'TaskFlow', notificationDueToday: 'Tâche à faire aujourd’hui : {task}', notificationOverdue: 'Tâche en retard : {task}'
     },
     en: {
-        appLabel: 'Productivity', title: 'TaskFlow', subtitle: 'Organize your tasks with categories, priorities, tags, deadlines and Pomodoro.', themeButton: 'Theme', languageLabel: 'Language',
+        appLabel: 'Productivity', title: 'TaskFlow', subtitle: 'Organize your tasks with categories, priorities, tags, deadlines and Pomodoro.', themeButton: 'Theme', languageLabel: 'Language', save: 'Save', accountExistsPleaseLogin: 'Account exists: please log in.', accountCreatedEmailVerify: 'Account created. Please check your email: {email}.', uncompletedSignupError: 'Sign-up failed: unknown error.',
         dashboardKicker: 'Overview', dashboardTitle: 'Dashboard', totalTasks: 'Total', activeTasks: 'Active', completedTasks: 'Completed', overdue: 'Overdue', dueToday: 'Today', progressTitle: 'Progress', priorityTitle: 'Priority breakdown',
         categoryKicker: 'Organization', categoryTitle: 'Categories', addCategory: 'Add', newCategoryPlaceholder: 'Category name...', create: 'Create', cancel: 'Cancel', currentCategory: 'Current category', selectCategory: 'Select a category',
         taskKicker: 'Work list', inputTitle: 'New task', taskPlaceholder: 'Add a new task...', dueDateLabel: 'Due date', tagsPlaceholder: 'Tags: urgent, home, school, work, project...', priorityMedium: 'Priority B - Medium', priorityHigh: 'Priority A - High', priorityLow: 'Priority C - Low', addTask: 'Add',
@@ -26,7 +26,7 @@ const translations = {
         taskAdded: 'Task added', taskDeleted: 'Task deleted', priorityUpdated: 'Priority updated', progressText: '{done} of {total} tasks completed.', noProgress: 'No tasks yet.', categoryStats: '{active} active • {completed} completed', notificationTitle: 'TaskFlow', notificationDueToday: 'Task due today: {task}', notificationOverdue: 'Overdue task: {task}'
     },
     it: {
-        appLabel: 'Produttività', title: 'TaskFlow', subtitle: 'Organizza le attività con categorie, priorità, tag, scadenze e Pomodoro.', themeButton: 'Tema', languageLabel: 'Lingua',
+        appLabel: 'Produttività', title: 'TaskFlow', subtitle: 'Organizza le attività con categorie, priorità, tag, scadenze e Pomodoro.', themeButton: 'Tema', languageLabel: 'Lingua', save: 'Salva', accountExistsPleaseLogin: 'Account esistente: effettua il login.', accountCreatedEmailVerify: 'Account creato. Controlla la tua email: {email}.', uncompletedSignupError: 'Errore nella creazione dell\'account: errore sconosciuto.',
         dashboardKicker: 'Panoramica', dashboardTitle: 'Dashboard', totalTasks: 'Totale', activeTasks: 'Attive', completedTasks: 'Completate', overdue: 'In ritardo', dueToday: 'Oggi', progressTitle: 'Progresso', priorityTitle: 'Distribuzione priorità',
         categoryKicker: 'Organizzazione', categoryTitle: 'Categorie', addCategory: 'Aggiungi', newCategoryPlaceholder: 'Nome categoria...', create: 'Crea', cancel: 'Annulla', currentCategory: 'Categoria attuale', selectCategory: 'Seleziona una categoria',
         taskKicker: 'Lista lavoro', inputTitle: 'Nuova attività', taskPlaceholder: 'Aggiungi una nuova attività...', dueDateLabel: 'Scadenza', tagsPlaceholder: 'Tag: urgente, casa, scuola, lavoro, progetto...', priorityMedium: 'Priorità B - Media', priorityHigh: 'Priorità A - Alta', priorityLow: 'Priorità C - Bassa', addTask: 'Aggiungi',
@@ -39,7 +39,7 @@ const translations = {
         taskAdded: 'Attività aggiunta', taskDeleted: 'Attività eliminata', priorityUpdated: 'Priorità aggiornata', progressText: '{done} su {total} attività completate.', noProgress: 'Nessuna attività per ora.', categoryStats: '{active} attive • {completed} completate', notificationTitle: 'TaskFlow', notificationDueToday: 'Attività da fare oggi: {task}', notificationOverdue: 'Attività in ritardo: {task}'
     },
     de: {
-        appLabel: 'Produktivität', title: 'TaskFlow', subtitle: 'Organisiere Aufgaben mit Kategorien, Prioritäten, Tags, Fristen und Pomodoro.', themeButton: 'Design', languageLabel: 'Sprache',
+        appLabel: 'Produktivität', title: 'TaskFlow', subtitle: 'Organisiere Aufgaben mit Kategorien, Prioritäten, Tags, Fristen und Pomodoro.', themeButton: 'Design', languageLabel: 'Sprache', save: 'Speichern', accountExistsPleaseLogin: 'Account existiert: bitte anmelden.', accountCreatedEmailVerify: 'Account erstellt. Bitte prüfe deine E-Mail: {email}.', uncompletedSignupError: 'Die Registrierung konnte nicht abgeschlossen werden.',
         dashboardKicker: 'Übersicht', dashboardTitle: 'Dashboard', totalTasks: 'Gesamt', activeTasks: 'Aktiv', completedTasks: 'Erledigt', overdue: 'Überfällig', dueToday: 'Heute', progressTitle: 'Fortschritt', priorityTitle: 'Prioritätenverteilung',
         categoryKicker: 'Organisation', categoryTitle: 'Kategorien', addCategory: 'Hinzufügen', newCategoryPlaceholder: 'Kategoriename...', create: 'Erstellen', cancel: 'Abbrechen', currentCategory: 'Aktuelle Kategorie', selectCategory: 'Kategorie auswählen',
         taskKicker: 'Arbeitsliste', inputTitle: 'Neue Aufgabe', taskPlaceholder: 'Neue Aufgabe hinzufügen...', dueDateLabel: 'Fällig am', tagsPlaceholder: 'Tags: dringend, zuhause, schule, arbeit, projekt...', priorityMedium: 'Priorität B - Mittel', priorityHigh: 'Priorität A - Hoch', priorityLow: 'Priorität C - Niedrig', addTask: 'Hinzufügen',
@@ -52,7 +52,7 @@ const translations = {
         taskAdded: 'Aufgabe hinzugefügt', taskDeleted: 'Aufgabe gelöscht', priorityUpdated: 'Priorität aktualisiert', progressText: '{done} von {total} Aufgaben erledigt.', noProgress: 'Noch keine Aufgaben.', categoryStats: '{active} aktiv • {completed} erledigt', notificationTitle: 'TaskFlow', notificationDueToday: 'Aufgabe heute fällig: {task}', notificationOverdue: 'Überfällige Aufgabe: {task}'
     },
     es: {
-        appLabel: 'Productividad', title: 'TaskFlow', subtitle: 'Organiza tus tareas con categorías, prioridades, etiquetas, fechas límite y Pomodoro.', themeButton: 'Tema', languageLabel: 'Idioma',
+        appLabel: 'Productividad', title: 'TaskFlow', subtitle: 'Organiza tus tareas con categorías, prioridades, etiquetas, fechas límite y Pomodoro.', themeButton: 'Tema', languageLabel: 'Idioma', save: 'Guardar', accountExistsPleaseLogin: 'Cuenta existente: inicia sesión.', accountCreatedEmailVerify: 'Cuenta creada. Revisa tu correo electrónico: {email}.', uncompletedSignupError: 'Error al crear la cuenta: error desconocido.',
         dashboardKicker: 'Vista general', dashboardTitle: 'Dashboard', totalTasks: 'Total', activeTasks: 'Activas', completedTasks: 'Completadas', overdue: 'Atrasadas', dueToday: 'Hoy', progressTitle: 'Progreso', priorityTitle: 'Distribución de prioridades',
         categoryKicker: 'Organización', categoryTitle: 'Categorías', addCategory: 'Añadir', newCategoryPlaceholder: 'Nombre de categoría...', create: 'Crear', cancel: 'Cancelar', currentCategory: 'Categoría actual', selectCategory: 'Selecciona una categoría',
         taskKicker: 'Lista de trabajo', inputTitle: 'Nueva tarea', taskPlaceholder: 'Añadir una nueva tarea...', dueDateLabel: 'Fecha límite', tagsPlaceholder: 'Etiquetas: urgente, casa, escuela, trabajo, proyecto...', priorityMedium: 'Prioridad B - Media', priorityHigh: 'Prioridad A - Alta', priorityLow: 'Prioridad C - Baja', addTask: 'Añadir',
@@ -65,7 +65,7 @@ const translations = {
         taskAdded: 'Tarea añadida', taskDeleted: 'Tarea eliminada', priorityUpdated: 'Prioridad actualizada', progressText: '{done} de {total} tareas completadas.', noProgress: 'Todavía no hay tareas.', categoryStats: '{active} activas • {completed} completadas', notificationTitle: 'TaskFlow', notificationDueToday: 'Tarea para hoy: {task}', notificationOverdue: 'Tarea atrasada: {task}'
     },
     pt: {
-        appLabel: 'Produtividade', title: 'TaskFlow', subtitle: 'Organize tarefas com categorias, prioridades, tags, prazos e Pomodoro.', themeButton: 'Tema', languageLabel: 'Idioma',
+        appLabel: 'Produtividade', title: 'TaskFlow', subtitle: 'Organize tarefas com categorias, prioridades, tags, prazos e Pomodoro.', themeButton: 'Tema', languageLabel: 'Idioma', save: 'Salvar', accountExistsPleaseLogin: 'Conta existente: faça login.', accountCreatedEmailVerify: 'Conta criada. Confira seu email: {email}.', uncompletedSignupError: 'Falha ao criar conta: erro desconhecido.',
         dashboardKicker: 'Visão geral', dashboardTitle: 'Dashboard', totalTasks: 'Total', activeTasks: 'Ativas', completedTasks: 'Concluídas', overdue: 'Atrasadas', dueToday: 'Hoje', progressTitle: 'Progresso', priorityTitle: 'Distribuição de prioridades',
         categoryKicker: 'Organização', categoryTitle: 'Categorias', addCategory: 'Adicionar', newCategoryPlaceholder: 'Nome da categoria...', create: 'Criar', cancel: 'Cancelar', currentCategory: 'Categoria atual', selectCategory: 'Selecione uma categoria',
         taskKicker: 'Lista de trabalho', inputTitle: 'Nova tarefa', taskPlaceholder: 'Adicionar uma nova tarefa...', dueDateLabel: 'Prazo', tagsPlaceholder: 'Tags: urgente, casa, escola, trabalho, projeto...', priorityMedium: 'Prioridade B - Média', priorityHigh: 'Prioridade A - Alta', priorityLow: 'Prioridade C - Baixa', addTask: 'Adicionar',
@@ -78,7 +78,7 @@ const translations = {
         taskAdded: 'Tarefa adicionada', taskDeleted: 'Tarefa excluída', priorityUpdated: 'Prioridade atualizada', progressText: '{done} de {total} tarefas concluídas.', noProgress: 'Ainda não há tarefas.', categoryStats: '{active} ativas • {completed} concluídas', notificationTitle: 'TaskFlow', notificationDueToday: 'Tarefa para hoje: {task}', notificationOverdue: 'Tarefa atrasada: {task}'
     },
     pl: {
-        appLabel: 'Produktywność', title: 'TaskFlow', subtitle: 'Organizuj zadania z kategoriami, priorytetami, tagami, terminami i Pomodoro.', themeButton: 'Motyw', languageLabel: 'Język',
+        appLabel: 'Produktywność', title: 'TaskFlow', subtitle: 'Organizuj zadania z kategoriami, priorytetami, tagami, terminami i Pomodoro.', themeButton: 'Motyw', languageLabel: 'Język', save: 'Zapisz', accountExistsPleaseLogin: 'Konto już istnieje. Zaloguj się.', accountCreatedEmailVerify: 'Konto utworzone. Sprawdź swoją pocztę: {email}.', uncompletedSignupError: 'Błąd tworzenia konta: nieznany błąd.',
         dashboardKicker: 'Przegląd', dashboardTitle: 'Dashboard', totalTasks: 'Razem', activeTasks: 'Aktywne', completedTasks: 'Ukończone', overdue: 'Po terminie', dueToday: 'Dzisiaj', progressTitle: 'Postęp', priorityTitle: 'Podział priorytetów',
         categoryKicker: 'Organizacja', categoryTitle: 'Kategorie', addCategory: 'Dodaj', newCategoryPlaceholder: 'Nazwa kategorii...', create: 'Utwórz', cancel: 'Anuluj', currentCategory: 'Aktualna kategoria', selectCategory: 'Wybierz kategorię',
         taskKicker: 'Lista pracy', inputTitle: 'Nowe zadanie', taskPlaceholder: 'Dodaj nowe zadanie...', dueDateLabel: 'Termin', tagsPlaceholder: 'Tagi: pilne, dom, szkoła, praca, projekt...', priorityMedium: 'Priorytet B - Średni', priorityHigh: 'Priorytet A - Wysoki', priorityLow: 'Priorytet C - Niski', addTask: 'Dodaj',
@@ -162,6 +162,70 @@ Object.assign(translations.pl, {
     invalidPriority: 'Nieprawidłowy priorytet',
     taskUpdated: 'Zadanie zaktualizowane pomyślnie',
 });
+
+Object.assign(translations.fr, {"importGuest": "Importer les tâches invitées", "confirmGuestImport": "Copier les tâches invitées de ce navigateur vers le compte {account} ?", "guestImportSuccess": "Import terminé."});
+Object.assign(translations.en, {"importGuest": "Import guest tasks", "confirmGuestImport": "Copy guest tasks from this browser to account {account}?", "guestImportSuccess": "Import complete."});
+Object.assign(translations.it, {"importGuest": "Importa attività ospite", "confirmGuestImport": "Copiare le attività ospiti nel conto {account}?", "guestImportSuccess": "Importazione completata."});
+Object.assign(translations.de, {"importGuest": "Gastaufgaben importieren", "confirmGuestImport": "Gastaufgaben aus diesem Browser in das Konto {account} kopieren?", "guestImportSuccess": "Import abgeschlossen."});
+Object.assign(translations.es, {"importGuest": "Importar tareas de invitado", "confirmGuestImport": "¿Copiar las tareas de invitado al perfil {account}?", "guestImportSuccess": "Importación completada."});
+Object.assign(translations.pt, {"importGuest": "Importar tarefas de convidado", "confirmGuestImport": "Copiar as tarefas de convidado para a conta {account}?", "guestImportSuccess": "Importação concluída."});
+Object.assign(translations.pl, {"importGuest": "Importuj zadania gościa", "confirmGuestImport": "Skopiować zadania gościa z tej przeglądarki na konto {account}?", "guestImportSuccess": "Import zakończony."});
+
+Object.assign(translations.fr, {"allDates": "Toutes les dates", "thisWeek": "Cette semaine", "thisMonth": "Ce mois", "changeTheme": "Changer le thème", "chooseLanguage": "Choisir la langue"});
+Object.assign(translations.en, {"allDates": "All dates", "thisWeek": "This week", "thisMonth": "This month", "changeTheme": "Change theme", "chooseLanguage": "Choose language"});
+Object.assign(translations.it, {"allDates": "Tutte le date", "thisWeek": "Questa settimana", "thisMonth": "Questo mese", "changeTheme": "Cambia tema", "chooseLanguage": "Scegli la lingua"});
+Object.assign(translations.de, {"allDates": "Alle Termine", "thisWeek": "Diese Woche", "thisMonth": "Diesen Monat", "changeTheme": "Design wechseln", "chooseLanguage": "Sprache auswählen"});
+Object.assign(translations.es, {"allDates": "Todas las fechas", "thisWeek": "Esta semana", "thisMonth": "Este mes", "changeTheme": "Cambiar el tema", "chooseLanguage": "Elegir el idioma"});
+Object.assign(translations.pt, {"allDates": "Todas as datas", "thisWeek": "Esta semana", "thisMonth": "Este mês", "changeTheme": "Alterar o tema", "chooseLanguage": "Escolher o idioma"});
+Object.assign(translations.pl, {"allDates": "Wszystkie terminy", "thisWeek": "Ten tydzień", "thisMonth": "Ten miesiąc", "changeTheme": "Zmień motyw", "chooseLanguage": "Wybierz język"});
+
+translations.fr.noActiveSession = "Aucune session ouverte. Si une confirmation est requise, contactez l’administrateur.";
+translations.en.noActiveSession = "No active session. If confirmation is required, contact the administrator.";
+translations.it.noActiveSession = "Nessuna sessione attiva. Se è necessaria una conferma, contatta l’amministratore.";
+translations.de.noActiveSession = "Keine aktive Sitzung. Falls eine Bestätigung nötig ist, kontaktiere die Administration.";
+translations.es.noActiveSession = "No hay sesión activa. Si se requiere confirmación, contacta con la administración.";
+translations.pt.noActiveSession = "Sem sessão ativa. Se for necessária confirmação, contacte a administração.";
+translations.pl.noActiveSession = "Brak aktywnej sesji. Jeśli wymagane jest potwierdzenie, skontaktuj się z administratorem.";
+
+translations.fr.timeNeedsDate = "Choisissez une date avant une heure.";
+translations.en.timeNeedsDate = "Choose a date before setting a time.";
+translations.it.timeNeedsDate = "Scegli una data prima di impostare un orario.";
+translations.de.timeNeedsDate = "Wähle zuerst ein Datum.";
+translations.es.timeNeedsDate = "Elige una fecha antes de fijar una hora.";
+translations.pt.timeNeedsDate = "Escolha uma data antes de definir a hora.";
+translations.pl.timeNeedsDate = "Wybierz datę przed ustawieniem godziny.";
+
+translations.fr.retryLoad = "Réessayer";
+translations.en.retryLoad = "Retry";
+translations.it.retryLoad = "Riprova";
+translations.de.retryLoad = "Erneut versuchen";
+translations.es.retryLoad = "Reintentar";
+translations.pt.retryLoad = "Tentar novamente";
+translations.pl.retryLoad = "Spróbuj ponownie";
+
+translations.fr.cloudMigrationRequired = "Cette opération cloud nécessite une mise à jour du serveur. Vos données sont conservées.";
+translations.en.cloudMigrationRequired = "This cloud operation requires a server update. Your data is kept.";
+translations.it.cloudMigrationRequired = "Questa operazione cloud richiede un aggiornamento del server. I tuoi dati sono conservati.";
+translations.de.cloudMigrationRequired = "Dieser Cloud-Vorgang erfordert ein Server-Update. Deine Daten bleiben erhalten.";
+translations.es.cloudMigrationRequired = "Esta operación en la nube requiere actualizar el servidor. Tus datos se conservan.";
+translations.pt.cloudMigrationRequired = "Esta operação na nuvem requer uma atualização do servidor. Os seus dados são preservados.";
+translations.pl.cloudMigrationRequired = "Ta operacja w chmurze wymaga aktualizacji serwera. Twoje dane pozostają zachowane.";
+
+Object.assign(translations.fr, {"taskFilters": "Filtres des tâches", "taskPriorityLabel": "Priorité de la tâche", "optionalDueDate": "Échéance (facultative)", "allTasksAndReset": "Toutes · réinitialiser les filtres"});
+Object.assign(translations.en, {"taskFilters": "Task filters", "taskPriorityLabel": "Task priority", "optionalDueDate": "Due date (optional)", "allTasksAndReset": "All · reset filters"});
+Object.assign(translations.it, {"taskFilters": "Filtri attività", "taskPriorityLabel": "Priorità dell’attività", "optionalDueDate": "Scadenza (facoltativa)", "allTasksAndReset": "Tutte · azzera filtri"});
+Object.assign(translations.de, {"taskFilters": "Aufgabenfilter", "taskPriorityLabel": "Aufgabenpriorität", "optionalDueDate": "Fälligkeitsdatum (optional)", "allTasksAndReset": "Alle · Filter zurücksetzen"});
+Object.assign(translations.es, {"taskFilters": "Filtros de tareas", "taskPriorityLabel": "Prioridad de la tarea", "optionalDueDate": "Fecha límite (opcional)", "allTasksAndReset": "Todas · restablecer filtros"});
+Object.assign(translations.pt, {"taskFilters": "Filtros de tarefas", "taskPriorityLabel": "Prioridade da tarefa", "optionalDueDate": "Prazo (opcional)", "allTasksAndReset": "Todas · repor filtros"});
+Object.assign(translations.pl, {"taskFilters": "Filtry zadań", "taskPriorityLabel": "Priorytet zadania", "optionalDueDate": "Termin (opcjonalny)", "allTasksAndReset": "Wszystkie · zresetuj filtry"});
+
+Object.assign(translations.fr, {"confirmGuestImport": "Copier les catégories et tâches invitées vers le compte {account} ?", "guestImportVerified": "Import vérifié. Les données invitées sont conservées.", "guestImportRetry": "Import non confirmé ou incomplet. Les données invitées sont conservées ; vous pouvez réessayer.", "guestLegacyImportBlocked": "Un ancien import a été détecté pour ce compte. Aucun transfert effectué pour éviter les doublons."});
+Object.assign(translations.en, {"confirmGuestImport": "Copy guest categories and tasks to account {account}?", "guestImportVerified": "Import verified. Guest data is kept.", "guestImportRetry": "Import unconfirmed or incomplete. Guest data is kept; you can retry.", "guestLegacyImportBlocked": "An earlier import was detected for this account. Nothing was copied to avoid duplicates."});
+Object.assign(translations.it, {"confirmGuestImport": "Copiare categorie e attività ospiti nel conto {account}?", "guestImportVerified": "Importazione verificata. I dati ospiti sono conservati.", "guestImportRetry": "Importazione non confermata o incompleta. I dati ospiti sono conservati; puoi riprovare.", "guestLegacyImportBlocked": "Rilevata una precedente importazione. Nessun dato copiato per evitare duplicati."});
+Object.assign(translations.de, {"confirmGuestImport": "Gastkategorien und -aufgaben in das Konto {account} kopieren?", "guestImportVerified": "Import bestätigt. Gastdaten bleiben erhalten.", "guestImportRetry": "Import unbestätigt oder unvollständig. Gastdaten bleiben erhalten; du kannst es erneut versuchen.", "guestLegacyImportBlocked": "Ein früherer Import wurde erkannt. Um Duplikate zu vermeiden, wurde nichts kopiert."});
+Object.assign(translations.es, {"confirmGuestImport": "¿Copiar las categorías y tareas de invitado a la cuenta {account}?", "guestImportVerified": "Importación verificada. Se conservan los datos de invitado.", "guestImportRetry": "Importación sin confirmar o incompleta. Se conservan los datos de invitado; puedes reintentar.", "guestLegacyImportBlocked": "Se detectó una importación anterior. No se copió nada para evitar duplicados."});
+Object.assign(translations.pt, {"confirmGuestImport": "Copiar as categorias e tarefas de convidado para a conta {account}?", "guestImportVerified": "Importação verificada. Os dados de convidado foram preservados.", "guestImportRetry": "Importação não confirmada ou incompleta. Os dados foram preservados; pode tentar novamente.", "guestLegacyImportBlocked": "Foi detetada uma importação anterior. Nada foi copiado para evitar duplicados."});
+Object.assign(translations.pl, {"confirmGuestImport": "Skopiować kategorie i zadania gościa na konto {account}?", "guestImportVerified": "Import potwierdzony. Dane gościa są zachowane.", "guestImportRetry": "Import niepotwierdzony lub niepełny. Dane gościa są zachowane; możesz ponowić próbę.", "guestLegacyImportBlocked": "Wykryto wcześniejszy import. Nic nie skopiowano, aby uniknąć duplikatów."});
 
 const storageKeys = {
     categories: 'todo-categories',
@@ -257,13 +321,15 @@ let taskWaitingPriorityChoice = null;
 let notificationsEnabled = false;
 let timerSeconds = 25 * 60;
 let timerInterval = null;
+let timerEnd = null;
+let remainingMs = 25 * 60 * 1000;
 let supabaseClient = null;
 let currentUser = null;
 let currentProfile = null;
 let currentMode = 'guest';
 let authInitialized = false;
 let taskWaitingEdit = null;
-let filterPriority = 'all';
+let filterPriority = '';
 let filterTag = '';
 let filterDueDate = '';
 
@@ -277,6 +343,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await initializeAuth();
     checkDueNotifications();
     setInterval(checkDueNotifications, 60 * 1000);
+    setInterval(refreshDeadlineView, 30 * 1000);
 });
 
 function initializeSupabaseClient() {
@@ -322,12 +389,20 @@ async function initializeAuth() {
         renderAll();
     }
 
-    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    let authEventVersion = 0;
+    supabaseClient.auth.onAuthStateChange((event, session) => {
         if (!authInitialized) return;
-        if (event === 'SIGNED_IN' && session && session.user) {
-            await setCloudUser(session.user);
+        if (event === 'SIGNED_IN' && session?.user?.id) {
+            const version = ++authEventVersion;
+            const user = session.user;
+            // Return before using the SDK again; its Auth event can hold the session lock.
+            setTimeout(() => {
+                if (version !== authEventVersion || (isCloudMode() && currentUser.id === user.id)) return;
+                setCloudUser(user).catch(error => console.warn('Cloud session initialization failed', error));
+            }, 0);
         }
         if (event === 'SIGNED_OUT') {
+            ++authEventVersion;
             currentUser = null;
             currentProfile = null;
             currentMode = 'guest';
@@ -340,11 +415,21 @@ async function initializeAuth() {
 }
 
 async function setCloudUser(user) {
+    if (!isCloudMode() || currentUser.id !== user.id) {
+        // Switch the live view, not the browser's saved guest workspace.
+        currentProfile = null;
+        categories = [];
+        tasks = [];
+        categoryMap = new Map();
+        selectTaskCategory(null);
+    }
     currentUser = user;
     currentMode = 'cloud';
+    renderAll();
     await loadProfile();
-    await autoImportGuestData();
+    if (currentUser !== user) return;
     await loadCloudData();
+    if (currentUser !== user) return;
     showMainApp();
     updateAuthUI();
     renderAll();
@@ -359,6 +444,7 @@ function showAuthGate() {
 }
 
 function bindEvents() {
+    document.getElementById('retryCloudBtn').addEventListener('click', async () => { if (await loadCloudData()) renderAll(); });
     categoryBtnAdd.addEventListener('click', () => {
         newCategoryForm.hidden = false;
         newCategoryInput.focus();
@@ -375,11 +461,17 @@ function bindEvents() {
     });
 
     categoryDropdown.addEventListener('change', (event) => {
-        currentCategory = event.target.value || null;
-        currentFilter = 'all';
-        resetFilterButtons();
+        selectTaskCategory(event.target.value || null);
         renderAll();
     });
+
+    for (const [dateId, timeId] of [['dueDateInput','dueTimeInput'], ['editTaskDueDate','editTaskDueTime']]) {
+        const date = document.getElementById(dateId);
+        const time = document.getElementById(timeId);
+        date.addEventListener('input', () => {
+            if (!date.value) time.value = '';
+        });
+    }
 
     addBtn.addEventListener('click', () => addTask());
     taskInput.addEventListener('keydown', (event) => {
@@ -388,9 +480,11 @@ function bindEvents() {
 
     filterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-            currentFilter = btn.dataset.filter;
-            filterBtns.forEach((button) => button.classList.remove('active'));
-            btn.classList.add('active');
+            if (btn.dataset.filter === 'all') resetTaskFilters();
+            else {
+                currentFilter = btn.dataset.filter;
+                updateFilterButtons();
+            }
             renderTasks();
         });
     });
@@ -408,7 +502,7 @@ function bindEvents() {
             filterPriority = event.target.value;
             renderTasks();
         });
-        priorityFilter.value = filterPriority || 'all';
+        priorityFilter.value = filterPriority;
     }
 
     const tagFilterInput = document.getElementById('tagFilter');
@@ -417,14 +511,7 @@ function bindEvents() {
             filterTag = event.target.value;
             renderTasks();
         });
-        const availableTags = new Set(tasks.flatMap(t => t.tags || []));
-        const savedTagFilter = localStorage.getItem(storageKeys.tagFilter);
-        if (savedTagFilter && availableTags.has(savedTagFilter)) {
-            tagFilterInput.value = savedTagFilter;
-            filterTag = savedTagFilter;
-        } else if (filterTag) {
-            tagFilterInput.value = filterTag;
-        }
+
     }
 
     const dueDateFilter = document.getElementById('dueDateFilter');
@@ -457,6 +544,11 @@ function bindEvents() {
     });
 
     enableNotificationsBtn.addEventListener('click', enableNotifications);
+
+    const explicitImportBtn = document.getElementById('explicitImportGuestBtn');
+    if (explicitImportBtn) {
+        explicitImportBtn.addEventListener('click', () => handleExplicitGuestImport());
+    }
 
     priorityToA.addEventListener('click', () => setPriorityFromModal('A'));
     priorityToC.addEventListener('click', () => setPriorityFromModal('C'));
@@ -503,6 +595,9 @@ function translateUI() {
     document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
         element.placeholder = t(element.dataset.i18nPlaceholder);
     });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+        element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+    });
     languageSelect.value = currentLanguage;
     document.documentElement.lang = currentLanguage;
 }
@@ -531,104 +626,47 @@ function usernameToEmail(username) {
     return `${username}@taskflow.local`;
 }
 
-async function signUpWithUsername() {
-    if (!supabaseClient) {
-        showToast(t('cloudLoadError'));
-        return;
-    }
+function signUpWithUsername() { return submitCredentials(true); }
+function loginWithUsername() { return submitCredentials(false); }
 
+async function submitCredentials(signup) {
+    if (!supabaseClient) return showToast(t('cloudLoadError'));
     const username = sanitizeUsername(authElements.usernameInput.value);
     const password = authElements.passwordInput.value;
-
-    if (!isValidUsername(username)) {
-        showToast(t('invalidUsername'));
-        return;
-    }
-    if (password.length < 6) {
-        showToast(t('invalidPassword'));
-        return;
-    }
-
+    if (!isValidUsername(username)) return showToast(t('invalidUsername'));
+    if (password.length < 6) return showToast(t('invalidPassword'));
     setAuthLoading(true);
-    const { data, error } = await supabaseClient.auth.signUp({
-        email: usernameToEmail(username),
-        password,
-        options: {
-            data: {
-                username,
-                display_name: username
-            }
+    try {
+        const credentials = { email: usernameToEmail(username), password };
+        const { data, error } = signup
+            ? await supabaseClient.auth.signUp({ ...credentials, options: { data: { username, display_name: username } } })
+            : await supabaseClient.auth.signInWithPassword(credentials);
+        if (error) throw error;
+        authElements.passwordInput.value = '';
+        const user = data?.session?.user;
+        if (!user?.id || (data.user && data.user.id !== user.id)) {
+            showToast(t('noActiveSession'));
+            return;
         }
-    });
-    setAuthLoading(false);
-
-    if (error) {
-        // Error codes Supabase: 'email already in use' = doublon explicit
-        const msg = error.message.includes('already in use')
-            ? t('accountExistsPleaseLogin')
-            : t('authError', { message: error.message });
-        showToast(msg);
-        return;
-    }
-
-    authElements.passwordInput.value = '';
-    
-    // Fix: cas user===null (doublon ou email non vérifié - compte créé mais pas actif immédiate)
-    // On passe en mode guest + demande de verifier l'email si applicable  
-    if (data && data.user) {
-        await setCloudUser(data.user);
-    } else if (!error) {
-        // Duplication catch: signup succeeded but user is null (email verification required?)
-        currentMode = 'guest';
-        loadLocalData();
-        showAuthGate();
-        showToast(t('accountCreatedEmailVerify', { email: usernameToEmail(username) }));
-    } else {
-        // Unknown error with null user - treat as signup failure
-        showToast(t('uncompletedSignupError'));
-    }
-}
-
-async function loginWithUsername() {
-    if (!supabaseClient) {
-        showToast(t('cloudLoadError'));
-        return;
-    }
-
-    const username = sanitizeUsername(authElements.usernameInput.value);
-    const password = authElements.passwordInput.value;
-
-    if (!isValidUsername(username)) {
-        showToast(t('invalidUsername'));
-        return;
-    }
-    if (password.length < 6) {
-        showToast(t('invalidPassword'));
-        return;
-    }
-
-    setAuthLoading(true);
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: usernameToEmail(username),
-        password
-    });
-    setAuthLoading(false);
-
-    if (error) {
-        showToast(t('authError', { message: error.message }));
-        return;
-    }
-
-    authElements.passwordInput.value = '';
-    if (data && data.user) {
-        await setCloudUser(data.user);
-    }
-    showToast(t('loginSuccess'));
+        if (!isCloudMode() || currentUser.id !== user.id) await setCloudUser(user);
+        if (currentUser?.id === user.id) {
+            showToast(t('loginSuccess'));
+            if (signup) await handleExplicitGuestImport({ afterSignup: true });
+        }
+    } catch (error) {
+        showToast(t('authError', {message:error.message}));
+    } finally { setAuthLoading(false); }
 }
 
 async function logout() {
-    if (supabaseClient) {
-        await supabaseClient.auth.signOut();
+    try {
+        if (supabaseClient) {
+            const {error} = await supabaseClient.auth.signOut();
+            if (error) throw error;
+        }
+    } catch (error) {
+        showToast(t('authError', {message:error.message}));
+        return;
     }
 
     currentUser = null;
@@ -663,11 +701,13 @@ function setAuthLoading(isLoading) {
 async function loadProfile() {
     if (!isCloudMode()) return;
 
+    const user = currentUser;
     const { data, error } = await supabaseClient
         .from('profiles')
         .select('username, display_name')
-        .eq('id', currentUser.id)
+        .eq('id', user.id)
         .maybeSingle();
+    if (currentUser !== user) return;
 
     if (error) {
         console.warn('Profile load error', error);
@@ -680,6 +720,7 @@ async function loadProfile() {
 }
 
 function updateAuthUI() {
+    renderCloudState();
     const connected = isCloudMode();
     authElements.forms.hidden = connected;
     authElements.userPanel.hidden = !connected;
@@ -701,57 +742,73 @@ function isCloudMode() {
 }
 
 function loadLocalData() {
+    selectTaskCategory(null);
     categoryMap = new Map();
     categories = readJson(storageKeys.categories, []).map(sanitizeText).filter(Boolean).slice(0, 100);
     tasks = readJson(storageKeys.tasks, []).map(normalizeTask);
 }
 
+let cloudState = 'idle';
+let cloudLoadVersion = 0;
+function renderCloudState() {
+    const state = isCloudMode() ? cloudState : 'idle';
+    const unavailable = state === 'error' || state === 'loading';
+    const panel = document.getElementById('cloudStatePanel');
+    panel.hidden = !unavailable;
+    document.getElementById('cloudStateText').textContent = t(state === 'error' ? 'cloudLoadError' : 'loading');
+    document.getElementById('retryCloudBtn').hidden = state !== 'error';
+    for (const el of document.querySelectorAll('.dashboard-card, .content-grid')) el.hidden = unavailable;
+}
+// Pagination par clé déjà utilisée par le client ; ne suppose pas le plafond Data API.
+async function readCloudPages(table, columns, owner, live) {
+    const rows = [], seen = new Set();
+    let cursor = null;
+    while (live()) {
+        let q = supabaseClient.from(table).select(columns).eq('user_id', owner).order('id', {ascending:true}).limit(200);
+        if (cursor !== null) q = q.gt('id', cursor);
+        const {data, error} = await q;
+        if (!live()) throw Error('Session changed');
+        if (error || !Array.isArray(data)) throw error || Error('Invalid page');
+        if (!data.length) return rows;
+        for (const row of data) {
+            if (row.id == null || seen.has(row.id)) throw Error('Invalid page cursor');
+            seen.add(row.id); rows.push(row);
+        }
+        cursor = data[data.length - 1].id;
+    }
+    throw Error('Session changed');
+}
+
 async function loadCloudData() {
-    if (!isCloudMode()) return;
-
-    const { data: categoryRows, error: categoryError } = await supabaseClient
-        .from('categories')
-        .select('id, name, created_at')
-        .order('created_at', { ascending: true });
-
-    if (categoryError) {
-        showToast(t('cloudLoadError'));
-        console.error(categoryError);
-        categories = [];
-        tasks = [];
-        return;
-    }
-
-    categoryMap = new Map();
-    categories = (categoryRows || []).map((row) => {
-        categoryMap.set(row.name, row.id);
-        return row.name;
-    });
-
-    const { data: taskRows, error: taskError } = await supabaseClient
-        .from('tasks')
-        .select('id, text, priority, completed, tags, due_date, due_time, created_at, category_id')
-        .order('created_at', { ascending: false });
-
-    if (taskError) {
-        showToast(t('cloudLoadError'));
-        console.error(taskError);
-        tasks = [];
-        return;
-    }
-
-    const categoryNameById = new Map((categoryRows || []).map((row) => [row.id, row.name]));
-    tasks = (taskRows || []).map((row) => normalizeTask({
-        id: row.id,
-        text: row.text,
-        priority: row.priority,
-        completed: row.completed,
-        category: categoryNameById.get(row.category_id) || '',
-        tags: row.tags || [],
-        dueDate: row.due_date || '',
-        dueTime: normalizeTimeValue(row.due_time),
-        createdAt: row.created_at ? new Date(row.created_at).toLocaleDateString('fr-FR') : new Date().toLocaleDateString('fr-FR')
-    })).filter((task) => task.category);
+    if (!isCloudMode()) return false;
+    const user = currentUser, owner = user.id, version = ++cloudLoadVersion;
+    const live = () => isCloudMode() && currentUser === user && version === cloudLoadVersion;
+    cloudState = 'loading'; renderCloudState();
+    try {
+        const byCreated = (x,y) => (Date.parse(x.created_at) || 0) - (Date.parse(y.created_at) || 0);
+        const categoryRows = await readCloudPages('categories','id, name, created_at',owner,live);
+        const taskRows = await readCloudPages('tasks','id, text, priority, completed, tags, due_date, due_time, created_at, category_id',owner,live);
+        if (!live()) return false;
+        categoryRows.sort(byCreated); taskRows.sort((x,y)=>byCreated(y,x));
+        const categoryNameById = new Map((categoryRows || []).map((row) => [row.id, row.name]));
+        const nextTasks = (taskRows || []).map((row) => normalizeTask({
+            id: row.id,
+            text: row.text,
+            priority: row.priority,
+            completed: row.completed,
+            category: categoryNameById.get(row.category_id) || '',
+            tags: row.tags || [],
+            dueDate: row.due_date || '',
+            dueTime: normalizeTimeValue(row.due_time),
+            createdAt: row.created_at ? new Date(row.created_at).toLocaleDateString('fr-FR') : new Date().toLocaleDateString('fr-FR')
+        })).filter((task) => task.category);
+        categoryMap = new Map(categoryRows.map(row => [row.name,row.id]));
+        categories = categoryRows.map(row=>row.name); tasks = nextTasks;
+        cloudState = 'ready'; return true;
+    } catch {
+        if (live()) cloudState = 'error';
+        return false;
+    } finally { if (live()) renderCloudState(); }
 }
 
 function saveLocalData() {
@@ -810,11 +867,13 @@ async function addCategory() {
     }
 
     if (isCloudMode()) {
+        const user = currentUser;
         const { data, error } = await supabaseClient
             .from('categories')
-            .insert({ user_id: currentUser.id, name: categoryName })
+            .insert({ user_id: user.id, name: categoryName })
             .select('id, name')
             .single();
+        if (!isCloudMode() || currentUser !== user) return;
 
         if (error) {
             showToast(t('cloudSaveError'));
@@ -826,7 +885,7 @@ async function addCategory() {
     }
 
     categories.push(categoryName);
-    currentCategory = categoryName;
+    selectTaskCategory(categoryName);
     newCategoryInput.value = '';
     newCategoryForm.hidden = true;
     if (!isCloudMode()) saveLocalData();
@@ -834,25 +893,9 @@ async function addCategory() {
 }
 
 async function deleteCategory(categoryName) {
+    // Cloud deletion must remove the category and its tasks atomically, or not at all.
+    if (isCloudMode()) return showToast(t('cloudMigrationRequired'));
     if (!confirm(t('deleteCategoryConfirm', { name: categoryName }))) return;
-
-    if (isCloudMode()) {
-        const categoryId = categoryMap.get(categoryName);
-        if (categoryId) {
-            const deleteTasks = await supabaseClient.from('tasks').delete().eq('category_id', categoryId).eq('user_id', currentUser.id);
-            if (deleteTasks.error) {
-                showToast(t('cloudSaveError'));
-                console.error(deleteTasks.error);
-                return;
-            }
-            const deleteCategoryResult = await supabaseClient.from('categories').delete().eq('id', categoryId).eq('user_id', currentUser.id);
-            if (deleteCategoryResult.error) {
-                showToast(t('cloudSaveError'));
-                console.error(deleteCategoryResult.error);
-                return;
-            }
-        }
-    }
 
     categories = categories.filter((category) => category !== categoryName);
     tasks = tasks.filter((task) => task.category !== categoryName);
@@ -873,9 +916,16 @@ function renderCategories() {
         categoriesList.appendChild(empty);
     }
 
+    const counts = new Map();
+    for (const task of tasks) {
+        const key = task.category;
+        const count = counts.get(key) || {total:0, active:0};
+        count.total++;
+        if (!task.completed) count.active++;
+        counts.set(key, count);
+    }
     categories.forEach((category) => {
-        const categoryTasks = tasks.filter((task) => task.category === category);
-        const activeTasks = categoryTasks.filter((task) => !task.completed).length;
+        const {total, active} = counts.get(category) || {total:0, active:0};
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -888,7 +938,7 @@ function renderCategories() {
 
         const categoryCount = document.createElement('span');
         categoryCount.className = 'category-count';
-        categoryCount.textContent = `${activeTasks}/${categoryTasks.length}`;
+        categoryCount.textContent = `${active}/${total}`;
 
         const deleteIcon = document.createElement('span');
         deleteIcon.className = 'delete-category-icon';
@@ -906,9 +956,7 @@ function renderCategories() {
         btn.appendChild(deleteIcon);
 
         btn.addEventListener('click', () => {
-            currentCategory = category;
-            currentFilter = 'all';
-            resetFilterButtons();
+            selectTaskCategory(category);
             renderAll();
         });
 
@@ -931,10 +979,27 @@ function renderCategories() {
     categoryDropdown.value = currentCategory || '';
 }
 
-function resetFilterButtons() {
+function updateFilterButtons() {
     filterBtns.forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.filter === 'all');
+        const selected = btn.dataset.filter === currentFilter;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
     });
+}
+
+function resetTaskFilters() {
+    currentFilter = 'all';
+    filterPriority = filterTag = filterDueDate = '';
+    for (const id of ['searchTextInput', 'priorityFilter', 'tagFilter', 'dueDateFilter']) {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+    }
+    updateFilterButtons();
+}
+
+function selectTaskCategory(category) {
+    currentCategory = category;
+    resetTaskFilters();
 }
 
 function updateCategoryDisplay() {
@@ -986,6 +1051,7 @@ async function addTask() {
     };
 
     if (isCloudMode()) {
+        const user = currentUser;
         const categoryId = categoryMap.get(currentCategory);
         if (!categoryId) {
             showToast(t('selectCategoryAlert'));
@@ -995,7 +1061,7 @@ async function addTask() {
         const { data, error } = await supabaseClient
             .from('tasks')
             .insert({
-                user_id: currentUser.id,
+                user_id: user.id,
                 category_id: categoryId,
                 text: task.text,
                 priority: task.priority,
@@ -1006,6 +1072,7 @@ async function addTask() {
             })
             .select('id, created_at')
             .single();
+        if (!isCloudMode() || currentUser !== user) return;
 
         if (error) {
             showToast(t('cloudSaveError'));
@@ -1039,17 +1106,29 @@ function parseTags(value) {
         .slice(0, 10);
 }
 
+async function confirmedChange(makeQuery, expected, live) {
+    try {
+        const {data,error} = await makeQuery().select('id');
+        if (!live()) return false;
+        const ids = new Set((data || []).map(row=>row.id));
+        if (error || ids.size !== expected.length || !expected.every(id=>ids.has(id))) throw Error('Unconfirmed mutation');
+        return true;
+    } catch {
+        if (live()) {
+            showToast(t('cloudSaveError'));
+            if (await loadCloudData()) renderAll();
+        }
+        return false;
+    }
+}
+
 async function deleteTask(id) {
     const task = tasks.find((item) => item.id === id);
     if (!task) return;
 
     if (isCloudMode()) {
-        const { error } = await supabaseClient.from('tasks').delete().eq('id', id).eq('user_id', currentUser.id);
-        if (error) {
-            showToast(t('cloudSaveError'));
-            console.error(error);
-            return;
-        }
+        const owner = currentUser.id, live = () => isCloudMode() && currentUser.id === owner;
+        if (!await confirmedChange(() => supabaseClient.from('tasks').delete().eq('id', id).eq('user_id', owner), [id], live) || !live()) return;
     }
 
     tasks = tasks.filter((item) => item.id !== id);
@@ -1064,12 +1143,8 @@ async function toggleTask(id) {
 
     const nextCompleted = !task.completed;
     if (isCloudMode()) {
-        const { error } = await supabaseClient.from('tasks').update({ completed: nextCompleted }).eq('id', id).eq('user_id', currentUser.id);
-        if (error) {
-            showToast(t('cloudSaveError'));
-            console.error(error);
-            return;
-        }
+        const owner = currentUser.id, live = () => isCloudMode() && currentUser.id === owner;
+        if (!await confirmedChange(() => supabaseClient.from('tasks').update({ completed: nextCompleted }).eq('id', id).eq('user_id', owner), [id], live) || !live()) return;
     }
 
     task.completed = nextCompleted;
@@ -1097,12 +1172,8 @@ async function changePriority(id) {
 
 async function updateTaskPriority(task, priority) {
     if (isCloudMode()) {
-        const { error } = await supabaseClient.from('tasks').update({ priority }).eq('id', task.id).eq('user_id', currentUser.id);
-        if (error) {
-            showToast(t('cloudSaveError'));
-            console.error(error);
-            return;
-        }
+        const owner = currentUser.id, live = () => isCloudMode() && currentUser.id === owner;
+        if (!await confirmedChange(() => supabaseClient.from('tasks').update({ priority }).eq('id', task.id).eq('user_id', owner), [task.id], live) || !live()) return;
     }
 
     task.priority = priority;
@@ -1185,21 +1256,21 @@ async function updateTaskFromEditForm() {
     const editTaskDueTime = document.getElementById('editTaskDueTime');
     const editTaskCompleted = document.getElementById('editTaskCompleted');
 
-    const text = editTaskText ? editTaskText.value.trim() : '';
+    const text = sanitizeText(editTaskText?.value || '').slice(0, 160);
     if (!text) { showToast(t('enterTask')); return; }
     const priority = editTaskPriority ? editTaskPriority.value : 'B';
     if (!['A', 'B', 'C'].includes(priority)) { showToast(t('invalidPriority')); return; }
 
     const tagsInput = editTaskTags ? editTaskTags.value : '';
-    const tags = tagsInput ? tagsInput.split(',').map(t => sanitizeText(t.trim()).slice(0, 24)).filter(Boolean) : [];
+    const tags = parseTags(tagsInput);
     const dueDate = editTaskDueDate ? editTaskDueDate.value : '';
     let dueTime = '';
     if (editTaskDueTime && editTaskDueTime.value) {
         const timeVal = editTaskDueTime.value;
         if (/^\d{2}:\d{2}$/.test(timeVal)) dueTime = timeVal;
     }
-    // ✅ Allow editing tasks with past due dates - only validate if NEW due date is set
-    if (dueDate && dueDate !== originalTask.dueDate) {
+    // Une échéance passée inchangée ne bloque pas une correction du texte.
+    if (dueDate !== (originalTask.dueDate || '') || dueTime !== (originalTask.dueTime || '')) {
         const dueValidation = validateDueDateTime(dueDate, dueTime);
         if (!dueValidation.valid) { showToast(t(dueValidation.messageKey)); return; }
     }
@@ -1208,16 +1279,21 @@ async function updateTaskFromEditForm() {
     const updatedTask = { ...originalTask, text, priority, tags, dueDate, dueTime, completed };
 
     if (isCloudMode() && supabaseClient) {
+        const user = currentUser;
         try {
             const updateData = { text: updatedTask.text, priority: updatedTask.priority, tags: updatedTask.tags, due_date: updatedTask.dueDate || null, due_time: updatedTask.dueTime || null, completed: updatedTask.completed };
-            const { data, error } = await supabaseClient.from('tasks').update(updateData).eq('id', taskWaitingEdit).eq('user_id', currentUser.id).select('id');
+            const { data, error } = await supabaseClient.from('tasks').update(updateData).eq('id', originalTask.id).eq('user_id', user.id).select('id');
+            if (currentUser !== user || !isCloudMode()) return;
             if (error) throw error;
-            if (!data || data.length === 0) throw new Error('Aucune ligne modifiée');
-            tasks[taskIndex] = updatedTask;
+            if (data?.length !== 1 || data[0].id !== originalTask.id) throw new Error('Aucune ligne modifiée');
+            const index = tasks.findIndex(task => task.id === originalTask.id);
+            if (index === -1) return;
+            tasks[index] = updatedTask;
             // ✅ NE PAS sauvegarder en localStorage en mode cloud (données source = Supabase)
             renderAll();
             showToast(t('taskUpdated'));
         } catch (err) {
+            if (currentUser !== user || !isCloudMode()) return;
             console.error('Erreur sauvegarde cloud:', err);
             showToast(t('cloudSaveError', { message: err.message }));
             return;
@@ -1228,7 +1304,7 @@ async function updateTaskFromEditForm() {
         renderAll();
         showToast(t('taskUpdated'));
     }
-    closeEditTaskModal();
+    if (taskWaitingEdit === originalTask.id) closeEditTaskModal();
 }
 
 
@@ -1246,9 +1322,9 @@ function getVisibleTasks() {
 
     // ✅ Filtre recherche textuelle sur titre + tags + catégoies
     const searchInput = document.getElementById('searchTextInput');
-    const searchQuery = searchInput ? searchInput.value.toLowerCase() : '';
+    const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
     if (searchQuery) {
-        categoryTasks = categoryTasks.filter(task => 
+        categoryTasks = categoryTasks.filter(task =>
             task.text.toLowerCase().includes(searchQuery) ||
             ((task.tags || []).some(tag => tag.toLowerCase().includes(searchQuery)) ||
              currentCategory && currentCategory.toLowerCase().includes(searchQuery))
@@ -1264,7 +1340,7 @@ function getVisibleTasks() {
     // ✅ Filtre par tag - si tag sélectionné (non vide, pas 'all')
     const activeTag = filterTag || null;
     if (activeTag && activeTag !== 'all') {
-        categoryTasks = categoryTasks.filter(task => 
+        categoryTasks = categoryTasks.filter(task =>
             task.tags && task.tags.some(t => t.toLowerCase() === activeTag.toLowerCase())
         );
     }
@@ -1283,19 +1359,42 @@ function getVisibleTasks() {
         } else if (dueDateFilter === 'overdue') {
             // En retard + pas terminé - utilise isDeadlinePast pour cohérence
             const today = getTodayIso();
-            categoryTasks = categoryTasks.filter(task => 
+            categoryTasks = categoryTasks.filter(task =>
                 !task.completed && task.dueDate && isDeadlinePast(task.dueDate, task.dueTime)
             );
-        } else if (['week', 'month'].includes(dueDateFilter)) {
-            // Cette semaine/cet mois - logique à implémenter selon convention projet
-            categoryTasks = categoryTasks; // Placeholder - compléter si besoin
+        } else if (dueDateFilter === 'week' || dueDateFilter === 'month') {
+            const start = new Date();
+            if (dueDateFilter === 'week') start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+            else start.setDate(1);
+            const end = new Date(start);
+            if (dueDateFilter === 'week') end.setDate(end.getDate() + 7);
+            else end.setMonth(end.getMonth() + 1);
+            const from = localCalendarIso(start), until = localCalendarIso(end);
+            categoryTasks = categoryTasks.filter(({dueDate}) => dueDate && dueDate >= from && dueDate < until);
         }
     }
 
     return categoryTasks;
 }
 
+let renderedDeadlineState;
+
+function getDeadlineRenderState() {
+    // The calendar day also changes relative filters and the Today/Tomorrow labels.
+    return JSON.stringify([getTodayIso(), tasks.filter(task =>
+        currentCategory && task.category === currentCategory && !task.completed &&
+        isDeadlinePast(task.dueDate, task.dueTime)
+    ).map(task => task.id)]);
+}
+
+function refreshDeadlineView() {
+    if (document.hidden) return;
+    if (renderedDeadlineState !== getDeadlineRenderState()) renderTasks();
+    updateDashboard();
+}
+
 function renderTasks() {
+    renderedDeadlineState = getDeadlineRenderState();
     taskList.innerHTML = '';
 
     if (!currentCategory) {
@@ -1450,12 +1549,12 @@ function formatDateTime(isoDate, time = '') {
 }
 
 function validateDueDateTime(dueDate, dueTime) {
-    if (!dueDate) return { valid: true };
+    if (!dueDate) return dueTime ? { valid: false, messageKey: 'timeNeedsDate' } : { valid: true };
 
     const today = getTodayIso();
     if (dueDate < today) return { valid: false, messageKey: 'dueDateInPast' };
     if (dueDate > today) return { valid: true };
-    if (!dueTime) return { valid: false, messageKey: 'dueTodayNeedsTime' };
+    if (!dueTime) return { valid: true };
     if (isDeadlinePast(dueDate, dueTime)) return { valid: false, messageKey: 'dueTimeInPast' };
     return { valid: true };
 }
@@ -1468,16 +1567,16 @@ function isDeadlinePast(dueDate, dueTime) {
 }
 
 function getTodayIso() {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return localCalendarIso(new Date());
 }
 
 function getRelativeIso(days) {
     const date = new Date();
     date.setDate(date.getDate() + days);
+    return localCalendarIso(date);
+}
+
+function localCalendarIso(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -1527,52 +1626,30 @@ function populateDueTimes() {
     }
 }
 
-async function clearCompleted() {
-    if (!currentCategory) return;
-
-    const categoryId = categoryMap.get(currentCategory);
-    const hasCompleted = tasks.some((task) => task.category === currentCategory && task.completed);
-    if (!hasCompleted) {
-        showToast(t('noCompletedTasks'));
-        return;
-    }
-    if (!confirm(t('deleteCompletedConfirm'))) return;
-
-    if (isCloudMode() && categoryId) {
-        const { error } = await supabaseClient.from('tasks').delete().eq('user_id', currentUser.id).eq('category_id', categoryId).eq('completed', true);
-        if (error) {
-            showToast(t('cloudSaveError'));
-            console.error(error);
-            return;
+function clearCompleted() { return removeCategoryTasks(true); }
+function deleteAll() { return removeCategoryTasks(false); }
+async function removeCategoryTasks(onlyCompleted) {
+    const name = currentCategory;
+    if (!name) return;
+    const ids = tasks.filter(t=>t.category === name && (!onlyCompleted || t.completed)).map(t=>t.id);
+    if (!ids.length) return showToast(t(onlyCompleted ? 'noCompletedTasks' : 'noTasksToDelete'));
+    if (!confirm(t(onlyCompleted ? 'deleteCompletedConfirm' : 'deleteAllConfirm'))) return;
+    if (isCloudMode()) {
+        const owner = currentUser.id, categoryId = categoryMap.get(name);
+        if (!categoryId) return showToast(t('cloudSaveError'));
+        const live = () => isCloudMode() && currentUser.id === owner;
+        // Ne pas supprimer de lignes arrivées après la confirmation.
+        for (let i=0; i<ids.length; i+=50) {
+            const batch = ids.slice(i,i+50);
+            const make = () => {
+                let q = supabaseClient.from('tasks').delete().eq('user_id',owner).eq('category_id',categoryId).in('id',batch);
+                return onlyCompleted ? q.eq('completed',true) : q;
+            };
+            if (!live() || !await confirmedChange(make,batch,live) || !live()) return;
         }
     }
-
-    tasks = tasks.filter((task) => !(task.category === currentCategory && task.completed));
-    if (!isCloudMode()) saveLocalData();
-    renderAll();
-}
-
-async function deleteAll() {
-    if (!currentCategory) return;
-
-    const categoryId = categoryMap.get(currentCategory);
-    const hasTasks = tasks.some((task) => task.category === currentCategory);
-    if (!hasTasks) {
-        showToast(t('noTasksToDelete'));
-        return;
-    }
-    if (!confirm(t('deleteAllConfirm'))) return;
-
-    if (isCloudMode() && categoryId) {
-        const { error } = await supabaseClient.from('tasks').delete().eq('user_id', currentUser.id).eq('category_id', categoryId);
-        if (error) {
-            showToast(t('cloudSaveError'));
-            console.error(error);
-            return;
-        }
-    }
-
-    tasks = tasks.filter((task) => task.category !== currentCategory);
+    const removed = new Set(ids);
+    tasks = tasks.filter(task=>!removed.has(task.id));
     if (!isCloudMode()) saveLocalData();
     renderAll();
 }
@@ -1618,138 +1695,103 @@ function updateDashboard() {
 }
 
 function getBarWidth(value, total) {
-    if (total === 0) return 0;
+    if (value <= 0 || total <= 0) return 0;
     return Math.max(8, Math.round((value / total) * 100));
 }
 
-async function autoImportGuestData() {
-    if (!isCloudMode()) return;
+let guestImportPending = false;
 
-    const guestCategories = readJson(storageKeys.categories, []).map(sanitizeText).filter(Boolean);
-    const guestTasks = readJson(storageKeys.tasks, []).map(normalizeTask).filter((task) => task.text && task.category);
-
-    // Si pas de données locales à importer - rien à faire  
-    if (guestCategories.length === 0 && guestTasks.length === 0) return;
-
-    // ⚠️ IMPORTANT: Sauvegarde localStorage ACTUEL avant import
-    // On ne supprime localStorage qu'après confirmation explicite de l'utilisateur !
-    const categoriesBackup = JSON.stringify(guestCategories);
-    const tasksBackup = JSON.stringify(guestTasks);
-    
-    const importMarkerKey = 'guestImportCount_' + currentUser.id;
-    const previouslyImportedCount = parseInt(localStorage.getItem(importMarkerKey) || '0', 10);
-    
-    if (guestTasks.length <= previouslyImportedCount) {
-        console.log('Aucune nouvelle tâche invitée à importer');
-        return;
+function readGuestImport() {
+    const names = JSON.parse(localStorage.getItem(storageKeys.categories) ?? '[]');
+    const raw = JSON.parse(localStorage.getItem(storageKeys.tasks) ?? '[]');
+    if (!Array.isArray(names) || !Array.isArray(raw)) throw Error('Invalid guest data');
+    const categoryNames = new Set();
+    const ids = new Set();
+    function addName(name) {
+        if (typeof name !== 'string' || !name.trim() || name.length > 40) throw Error('Invalid category');
+        categoryNames.add(name);
     }
+    names.forEach(addName);
+    const rows = raw.map(task => {
+        if (!task || typeof task.id !== 'string' || !task.id || ids.has(task.id) ||
+            typeof task.text !== 'string' || !task.text.trim()) throw Error('Invalid guest task');
+        ids.add(task.id);
+        addName(task.category);
+        return task;
+    });
+    return { categoryNames, rows };
+}
 
+async function guestImportTaskId(owner, source) {
+    // Namespaced UUIDv8 derived from the persisted task identity, not its editable content.
+    const bytes = new TextEncoder().encode(JSON.stringify(['Taskflow/guest-import/v1', owner, source]));
+    const uuid = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)).slice(0, 16);
+    uuid[6] = (uuid[6] & 0x0f) | 0x80;
+    uuid[8] = (uuid[8] & 0x3f) | 0x80;
+    const hex = Array.from(uuid, byte => byte.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+async function handleExplicitGuestImport({ afterSignup = false } = {}) {
+    if (!isCloudMode() || guestImportPending) return;
+    const user = currentUser, owner = user.id;
+    const live = () => isCloudMode() && currentUser === user;
+    async function verifySession() {
+        const {data,error} = await supabaseClient.auth.getSession();
+        if (!live() || error || data?.session?.user?.id !== owner) throw Error('Session changed');
+        return data.session.user;
+    }
+    async function ensureRow(table, payload, key, value) {
+        await verifySession();
+        const {data,error} = await supabaseClient.from(table).insert(payload).select('id').single();
+        if (!live()) throw Error('Session changed');
+        if (!error && typeof data?.id === 'string' && data.id && (key !== 'id' || data.id === value)) return data.id;
+        if (error?.code !== '23505') throw error || Error('Unconfirmed insert');
+        // A conflict is only recoverable if the expected row is readable under this owner.
+        await verifySession();
+        const existing = await supabaseClient.from(table).select('id').eq('user_id',owner).eq(key,value).single();
+        if (!live() || existing.error || !existing.data?.id || (key === 'id' && existing.data.id !== value)) {
+            throw Error('Unconfirmed conflict');
+        }
+        return existing.data.id;
+    }
+    guestImportPending = true;
     try {
-        const { data: existingCategories, error: loadCategoriesError } = await supabaseClient
-            .from('categories')
-            .select('id, name')
-            .eq('user_id', currentUser.id);
-
-        if (loadCategoriesError) throw loadCategoriesError;
-
-        const nextCategoryMap = new Map();
-        (existingCategories || []).forEach((category) => {
-            nextCategoryMap.set(category.name.toLowerCase(), category);
-        });
-
-        const categoryNames = [...new Set([...guestCategories, ...guestTasks.map((task) => task.category)].filter(Boolean))];
-
-        // Prépare les catégories à créer - batch pour efficacité  
-        let createdCount = 0;
-        let skippedCount = 0;
-
+        const {categoryNames, rows} = readGuestImport();
+        if (!categoryNames.size && !rows.length) {
+            if (!afterSignup) showToast(t('importEmpty'));
+            return;
+        }
+        const sessionUser = await verifySession();
+        if (Number(localStorage.getItem(`guestImportCount_${owner}`)) > 0) {
+            showToast(t('guestLegacyImportBlocked'));
+            return;
+        }
+        if (!confirm(t('confirmGuestImport', {account:sessionUser.email || owner}))) return;
+        const prepared = await Promise.all(rows.map(async task => ({
+            id:await guestImportTaskId(owner,task.id), user_id:owner, category:task.category,
+            text:task.text, priority:task.priority ?? 'B', completed:task.completed ?? false,
+            tags:task.tags ?? [], due_date:task.dueDate || null,
+            due_time:normalizeTimeValue(task.dueTime || task.due_time) || null
+        })));
+        const categoryIds = new Map();
         for (const name of categoryNames) {
-            const cleanName = sanitizeText(name).slice(0, 40);
-            if (!cleanName) continue;
-
-            const key = cleanName.toLowerCase();
-            if (nextCategoryMap.has(key)) {
-                skippedCount++;
-                continue;
-            }
-
-            const { data, error } = await supabaseClient
-                .from('categories')
-                .insert({ user_id: currentUser.id, name: cleanName })
-                .select('id, name')
-                .single();
-
-            if (error) {
-                console.warn('Erreur création catégorie:', error);
-                continue;
-            }
-            createdCount++;
-            nextCategoryMap.set(data.name.toLowerCase(), data);
+            categoryIds.set(name, await ensureRow('categories', {user_id:owner,name}, 'name', name));
         }
-
-        const { data: existingTasks, error: loadTasksError } = await supabaseClient
-            .from('tasks')
-            .select('id, text, category_id, created_at')
-            .eq('user_id', currentUser.id);
-
-        if (loadTasksError) throw loadTasksError;
-
-        const existingTaskKeys = new Set();
-        (existingTasks || []).forEach(t => {
-            const catName = Array.from(nextCategoryMap.entries()).find(([k, v]) => v.id === t.category_id)?.[0] || '';
-            existingTaskKeys.add(`${t.text.trim().toLowerCase()}|${catName}|${t.created_at?.slice(0,10)}`);
-        })
-
-        const rows = guestTasks
-            .map((task) => {
-                const category = nextCategoryMap.get(task.category.toLowerCase());
-                if (!category) return null;
-
-                const taskKey = `${task.text.trim().toLowerCase()}|${task.category.toLowerCase()}|${task.createdAt}`;
-                if (existingTaskKeys.has(taskKey)) {
-                    return null;
-                }
-
-                return {
-                    user_id: currentUser.id,
-                    category_id: category.id,
-                    text: sanitizeText(task.text).slice(0, 160),
-                    priority: ['A', 'B', 'C'].includes(task.priority) ? task.priority : 'B',
-                    completed: Boolean(task.completed),
-                    tags: Array.isArray(task.tags)
-                        ? task.tags.map((tag) => sanitizeText(tag).slice(0, 24)).filter(Boolean).slice(0, 10)
-                        : [],
-                    due_date: task.dueDate || null,
-                    due_time: task.dueTime || null
-                };
-            })
-            .filter(Boolean);
-
-        if (rows.length) {
-            const { error } = await supabaseClient.from('tasks').insert(rows);
-            if (error) throw error;
-            
-            localStorage.setItem(importMarkerKey, guestTasks.length.toString())
-
-            showToast(t('guestImportSuccess', { 
-                imported: rows.length, 
-                skipped: skippedCount + createdCount,
-                categories: createdCount
-            }))
-        } else {
-            localStorage.setItem(importMarkerKey, guestTasks.length.toString())
-            showToast(t('guestImportSuccess'))
+        for (const {category,...task} of prepared) {
+            await ensureRow('tasks', {...task,category_id:categoryIds.get(category)}, 'id', task.id);
         }
-
-        localStorage.setItem(storageKeys.categoriesBackup, categoriesBackup)
-        localStorage.setItem(storageKeys.tasksBackup, tasksBackup)
-        // Pas de removeItem agressif - user garde ses données locales ! 
-    } catch (error) {
-        console.error(error)
-        // Restore backup si échec critique  
-        localStorage.removeItem(storageKeys.categoriesBackup)
-        localStorage.removeItem(storageKeys.tasksBackup)
-        showToast(t('guestImportError', { message: error.message }))
+        const loaded = await loadCloudData();
+        if (!live()) return;
+        if (loaded) renderAll();
+        const visibleIds = new Set(tasks.map(task=>task.id));
+        if (!loaded || ![...categoryNames].every(name=>categoryMap.get(name)===categoryIds.get(name)) ||
+            !prepared.every(row=>visibleIds.has(row.id))) throw Error('Import not confirmed in cloud view');
+        showToast(t('guestImportVerified'));
+    } catch {
+        if (live()) showToast(t('guestImportRetry'));
+    } finally {
+        guestImportPending = false;
     }
 }
 
@@ -1769,11 +1811,7 @@ async function deleteAccount() {
         categories = [];
         tasks = [];
         categoryMap = new Map();
-        currentCategory = null;
-        currentFilter = 'all';
-
-        localStorage.removeItem(storageKeys.categories);
-        localStorage.removeItem(storageKeys.tasks);
+        selectTaskCategory(null);
 
         if (supabaseClient) {
             await supabaseClient.auth.signOut();
@@ -1837,33 +1875,45 @@ function checkDueNotifications(force = false) {
     localStorage.setItem(storageKeys.notified, JSON.stringify(nextKeys.slice(-300)));
 }
 
-function startPomodoro() {
-    if (timerInterval) return;
-    timerInterval = setInterval(() => {
-        timerSeconds -= 1;
-        updateTimerDisplay();
-        if (timerSeconds <= 0) {
-            pausePomodoro();
-            showToast(t('pomodoroFinished'));
-            if (notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
-                new Notification(t('notificationTitle'), { body: t('pomodoroFinished') });
-            }
-            timerSeconds = 25 * 60;
-            updateTimerDisplay();
+function syncPomodoro() {
+    if (timerEnd === null) return;
+    remainingMs = Math.max(0, timerEnd - Date.now());
+    timerSeconds = Math.ceil(remainingMs / 1000);
+    if (!remainingMs) {
+        resetPomodoro();
+        showToast(t('pomodoroFinished'));
+        if (notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+            new Notification(t('notificationTitle'), {body: t('pomodoroFinished')});
         }
-    }, 1000);
+    } else updateTimerDisplay();
+}
+
+function startPomodoro() {
+    if (timerEnd !== null) return;
+    timerEnd = Date.now() + remainingMs;
+    timerInterval = setInterval(syncPomodoro, 1000);
 }
 
 function pausePomodoro() {
+    syncPomodoro();
     clearInterval(timerInterval);
-    timerInterval = null;
+    timerInterval = timerEnd = null;
 }
 
 function resetPomodoro() {
-    pausePomodoro();
-    timerSeconds = 25 * 60;
+    clearInterval(timerInterval);
+    timerInterval = timerEnd = null;
+    remainingMs = 25 * 60 * 1000;
+    timerSeconds = remainingMs / 1000;
     updateTimerDisplay();
 }
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        syncPomodoro();
+        refreshDeadlineView();
+    }
+});
 
 function updateTimerDisplay() {
     const minutes = String(Math.floor(timerSeconds / 60)).padStart(2, '0');

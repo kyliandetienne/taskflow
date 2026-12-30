@@ -18,14 +18,14 @@
             </div>
 
             <div class="top-actions">
-                <button id="themeToggle" class="pill-btn" type="button" aria-label="Changer le thème">
+                <button id="themeToggle" class="pill-btn" type="button" aria-label="Changer le thème" data-i18n-aria-label="changeTheme">
                     <span id="themeIcon">🌙</span>
                     <span data-i18n="themeButton">Thème</span>
                 </button>
 
                 <label class="language-switcher" for="languageSelect">
                     <span data-i18n="languageLabel">Langue</span>
-                    <select id="languageSelect" aria-label="Choisir la langue">
+                    <select id="languageSelect" aria-label="Choisir la langue" data-i18n-aria-label="chooseLanguage">
                         <option value="fr">FR</option>
                         <option value="en">EN</option>
                         <option value="it">IT</option>
@@ -69,10 +69,15 @@
                 <div class="user-actions">
                     <button id="logoutBtn" class="ghost-btn" type="button" data-i18n="logout">Se déconnecter</button>
                     <button id="deleteAccountBtn" class="danger-btn" type="button" data-i18n="deleteAccount">Supprimer mon compte</button>
+                    <button id="explicitImportGuestBtn" class="ghost-btn" type="button" data-i18n="importGuest">Importer les tâches invitées</button>
                 </div>
             </div>
         </section>
 
+        <section id="cloudStatePanel" class="auth-card" hidden>
+            <p id="cloudStateText" role="status"></p>
+            <button id="retryCloudBtn" type="button" class="ghost-btn" data-i18n="retryLoad">Réessayer</button>
+        </section>
         <section class="dashboard-card">
             <div class="section-title-row">
                 <div>
@@ -199,7 +204,7 @@
                 <div class="input-section" id="inputSection" hidden>
                     <input type="text" id="taskInput" class="task-input" data-i18n-placeholder="taskPlaceholder" placeholder="Ajouter une nouvelle tâche..." autocomplete="off" maxlength="160">
                     <label class="field-group due-date-field">
-                        <span data-i18n="dueDateLabel">Échéance</span>
+                        <span data-i18n="optionalDueDate">Échéance (facultative)</span>
                         <input type="date" id="dueDateInput" class="date-input">
                     </label>
                     <label class="field-group due-time-field">
@@ -207,30 +212,36 @@
                         <select id="dueTimeInput" class="time-input"></select>
                     </label>
                     <input type="text" id="tagsInput" class="tags-input" data-i18n-placeholder="tagsPlaceholder" placeholder="Tags : urgent, maison, école, travail, projet..." autocomplete="off" maxlength="120">
-                    <select id="prioritySelect" class="priority-select">
-                        <option value="B" data-i18n="priorityMedium">Priorité B - Moyenne</option>
-                        <option value="A" data-i18n="priorityHigh">Priorité A - Haute</option>
-                        <option value="C" data-i18n="priorityLow">Priorité C - Basse</option>
-                    </select>
+                    <label class="field-group">
+                        <span data-i18n="taskPriorityLabel">Priorité de la tâche</span>
+                        <select id="prioritySelect" class="priority-select">
+                            <option value="B" data-i18n="priorityMedium">Priorité B - Moyenne</option>
+                            <option value="A" data-i18n="priorityHigh">Priorité A - Haute</option>
+                            <option value="C" data-i18n="priorityLow">Priorité C - Basse</option>
+                        </select>
+                    </label>
                     <button id="addBtn" class="add-btn" type="button" data-i18n="addTask">Ajouter</button>
                 </div>
 
-                <div class="filter-section" id="filterSection" hidden>
+                <section class="filter-section" id="filterSection" aria-labelledby="filterHeading" hidden>
+                    <h3 id="filterHeading" data-i18n="taskFilters">Filtres des tâches</h3>
                     <!-- ✅ Recherche textuelle (input inline avec placeholder vide par défaut) -->
-                    <input 
-                        type="text" 
-                        id="searchTextInput" 
+                    <input
+                        type="text"
+                        id="searchTextInput"
+                        autocomplete="off"
+                        data-i18n-aria-label="searchPlaceholder"
                         class="search-input"
                         data-i18n-placeholder="searchPlaceholder" />
-                    
+
                     <!-- ✅ Filtres en ligne (priorité, tag, échéance) -->
                     <label for="priorityFilter" class="field-group priority-filter-field">
                         <span data-i18n="filterPriorityLabel">Priorité</span>
                         <select id="priorityFilter" class="priority-select">
-                            <option value="">Toutes</option>
-                            <option value="A">A - Haute</option>
-                            <option value="B">B - Moyenne</option>
-                            <option value="C">C - Basse</option>
+                            <option value="" data-i18n="all">Toutes</option>
+                            <option value="A" data-i18n="priorityHigh">A - Haute</option>
+                            <option value="B" data-i18n="priorityMedium">B - Moyenne</option>
+                            <option value="C" data-i18n="priorityLow">C - Basse</option>
                         </select>
                     </label>
 
@@ -242,22 +253,22 @@
                     <label for="dueDateFilter" class="field-group due-date-filter-field">
                         <span data-i18n="filterDueDateLabel">Échéance</span>
                         <select id="dueDateFilter" class="date-select">
-                            <option value="">Toutes les dates</option>
-                            <option value="today">Aujourd'hui</option>
-                            <option value="tomorrow">Demain</option>
-                            <option value="overdue">En retard</option>
-                            <option value="week">Cette semaine</option>
-                            <option value="month">Cet mois</option>
+                            <option value="" data-i18n="allDates">Toutes les dates</option>
+                            <option value="today" data-i18n="today">Aujourd'hui</option>
+                            <option value="tomorrow" data-i18n="tomorrow">Demain</option>
+                            <option value="overdue" data-i18n="overdue">En retard</option>
+                            <option value="week" data-i18n="thisWeek">Cette semaine</option>
+                            <option value="month" data-i18n="thisMonth">Ce mois</option>
                         </select>
                     </label>
 
                     <!-- Boutons filtre existants -->
                     <div class="filter-buttons" style="display:flex; gap: 5px;">
-                        <button class="filter-btn active" type="button" data-filter="all" data-i18n="all">Toutes</button>
+                        <button class="filter-btn active" type="button" data-filter="all" data-i18n="allTasksAndReset" aria-pressed="true">Toutes · réinitialiser les filtres</button>
                         <button class="filter-btn" type="button" data-filter="active" data-i18n="active">Actives</button>
                         <button class="filter-btn" type="button" data-filter="completed" data-i18n="completed">Terminées</button>
                     </div>
-                </div>
+                </section>
 
                 <ul id="taskList" class="task-list"></ul>
 
@@ -300,12 +311,12 @@
         </section>
     </main>
 
-    <div id="priorityModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="priorityModalTitle">
+    <div id="priorityModal" class="modal" role="dialog" aria-labelledby="priorityModalTitle" aria-label="Priorités">
         <div class="modal-backdrop" data-close-modal></div>
         <div class="modal-card">
             <h2 id="priorityModalTitle" data-i18n="priorityModalTitle">Changer la priorité</h2>
             <p data-i18n="priorityModalText">Cette tâche est en priorité B. Voulez-vous la rendre plus ou moins importante ?</p>
-            <div class="modal-actions">
+            <div class="modal-actions" aria-label="Priorités">
                 <button id="priorityToA" class="priority-choice priority-a" type="button" data-priority-target="A" data-i18n="moreImportant">Plus important → A</button>
                 <button id="priorityToC" class="priority-choice priority-c" type="button" data-priority-target="C" data-i18n="lessImportant">Moins important → C</button>
             </div>
@@ -314,21 +325,21 @@
     </div>
 
     <!-- ✅ Modal édition tâche - Phase 1.2 -->
-    <div id="editTaskModal" class="modal task-modal" aria-hidden="true" role="dialog" aria-labelledby="editTaskModalTitle">
+    <div id="editTaskModal" class="modal task-modal" role="dialog" aria-labelledby="editTaskModalTitle" aria-label="Modifier la tâche">
         <div class="modal-backdrop" data-close-modal></div>
-        <div class="modal-card"> 
+        <div class="modal-card">
             <!-- ✅ Modal header -->
-            
+
     <h2 id="editTaskModalTitle" data-i18n="editTaskTitle">Éditer une tâche</h2>
             <p id="editTaskDescription" class="muted-text"></p>
-            
+
             <!-- ✅ Form éditeur tâche avec tous les champs modifiables -->
             <div class="edit-form">
                 <div class="form-group">
                     <label for="editTaskText" data-i18n="taskLabel">Tâche</label>
                     <input type="text" id="editTaskText" class="task-input edit-text-field" data-i18n-placeholder="taskPlaceholder" placeholder="" maxlength="160" />
                 </div>
-                
+
                 <div class="form-group">
                     <p class="field-kicker" style="margin-bottom:5px; margin-left: 2px;" data-i18n="priorityLabel">Priorité</p>
                     <select id="editTaskPriority" class="priority-select edit-priority-field">
@@ -340,11 +351,11 @@
 
                 <div class="form-group">
                     <p class="field-kicker" style="margin-bottom:5px; margin-left: 2px;" data-i18n="tagsLabel">Tags</p>
-                    <input type="text" id="editTaskTags" class="tags-input edit-tags-field" placeholder='ex: urgent, maison, projet...' maxlength="100" />
+                    <input type="text" id="editTaskTags" data-i18n-placeholder="tagsPlaceholder" class="tags-input edit-tags-field" placeholder='ex: urgent, maison, projet...' maxlength="100" />
                 </div>
 
                 <div class="form-group due-date-field">
-                    <label for="editTaskDueDate" data-i18n="dueDateLabel">Échéance</label>
+                    <label for="editTaskDueDate" data-i18n="optionalDueDate">Échéance (facultative)</label>
                     <input type="date" id="editTaskDueDate" class="date-input edit-due-date-field" />
                 </div>
 
@@ -360,7 +371,7 @@
             </div>
 
             <!-- ✅ Modal actions -->
-            <div class="modal-actions">
+            <div class="modal-actions" aria-label="Priorités">
                 <button id="saveEditBtn" class="small-primary-btn save-btn-edits full-width" type="button" data-i18n="save">Enregistrer</button>
                 <button id="closeEditModal" class="ghost-btn full-width" type="button" data-i18n="cancel">Annuler</button>
             </div>
@@ -369,7 +380,7 @@
 
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
     <script src="supabase-config.js"></script>
     <script src="app.js"></script>
 </body>

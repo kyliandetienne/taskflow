@@ -1362,3 +1362,147 @@ body.auth-gate .user-panel {
         min-width: 0;
     }
 }
+
+ /* Adaptation à la largeur du panneau de tâches. */
+.app-shell {
+    grid-template-columns: minmax(0,1fr);
+}
+.content-grid,
+.tasks-panel,
+.side-panel,
+.input-section,
+.filter-section {
+    min-width: 0;
+}
+@media (min-width: 981px) {
+    .content-grid {
+        grid-template-columns: minmax(0,350px) minmax(0,1fr);
+    }
+}
+.tasks-panel .input-section {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 13rem),1fr));
+}
+.input-section>* {
+    min-width: 0;
+    max-width: 100%;
+    grid-column: auto;
+}
+.input-section input,
+.input-section select {
+    min-width: 0;
+    max-width: 100%;
+}
+.filter-section>* {
+    min-width: 0;
+    max-width: 100%;
+}
+.user-actions {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.user-actions button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* Delete Account Button Specific Styles */
+#deleteAccountBtn:focus-visible {
+    outline: 3px solid #fda4af;
+    outline-offset: 3px;
+}
+
+:root[data-theme="light"] #deleteAccountBtn:focus-visible {
+    outline-color: #881337;
+}
+
+/* Delete Account Button Dark Theme */
+#deleteAccountBtn {
+    color: #fee2e2;
+    background: #4c1620;
+    border: 2px solid #fb7185;
+    transition: transform 0.2s ease;
+}
+
+#deleteAccountBtn:hover {
+    background: #671c2c;
+}
+
+/* Delete Account Button Light Theme */
+:root[data-theme="light"] #deleteAccountBtn {
+    color: #751525;
+    background: #fff1f2;
+    border-color: #a61b36;
+}
+
+:root[data-theme="light"] #deleteAccountBtn:hover {
+    background: #ffe4e6;
+}
+
+/* Cloud Storage Badge Dark Theme */
+.storage-badge.cloud {
+    color: #dcfce7;
+    background: #123826;
+    border: 1px solid #4ade80;
+}
+
+/* Cloud Storage Badge Light Theme */
+:root[data-theme="light"] .storage-badge.cloud {
+    color: #14532d;
+    background: #dcfce7;
+    border-color: #217346;
+}
+
+/* Keep data entry and the independent view filters visually distinct. */
+#filterSection {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    align-items: end;
+}
+
+#filterHeading {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+#filterSection .filter-buttons {
+    flex-wrap: wrap;
+}
+
+#filterSection .search-input,
+#filterSection .tag-input,
+#filterSection .date-select {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    color: var(--text);
+}
+
+#filterSection .date-select option {
+    background: var(--bg-soft);
+    color: var(--text);
+}
+
+.date-input { color-scheme: dark; }
+:root[data-theme="light"] .date-input { color-scheme: light; }
+
+#filterSection .search-input::placeholder,
+#filterSection .tag-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+@media (max-width: 480px) {
+    #filterSection { align-items: stretch; }
+    #filterSection .search-input { width: 100%; }
+    #filterHeading { flex-basis: auto; }
+}
+
+/* The pale danger text used on dark cards needs a darker ink in light mode. */
+:root[data-theme="light"] .delete-task-btn,
+:root[data-theme="light"] .delete-category-icon {
+    color: #9f1239;
+    background: #fff1f2;
+}
