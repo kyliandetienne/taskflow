@@ -23,16 +23,6 @@ test('cloud session never reads or transfers guest storage', async () => {
     assert.deepEqual([f.reads, f.writes, f.prompts, f.queries], [[], [], [], []]);
 });
 
-test('guest import is explicitly paused without cloud calls or local changes', async () => {
-    const f = fixture();
-    f.client.rpc = () => assert.fail('unexpected RPC');
-    f.run('let notice; showToast = text => { notice = text; };');
-    await f.run('handleExplicitGuestImport()');
-    assert.deepEqual([f.reads, f.writes, f.prompts, f.queries], [[], [], [], []]);
-    assert.equal(f.run('notice'), f.run("t('cloudMigrationRequired')"));
-    assert.deepEqual([...f.store], f.entries);
-});
-
 test('cloud category deletion is explicitly paused without deleting tasks or making requests', async () => {
     const f = fixture();
     f.client.rpc = () => assert.fail('unexpected RPC');

@@ -159,6 +159,6 @@ Voir le fichier `LICENSE` pour plus de détails.
 
 ## Candidat frontend (sans migration)
 
-Ce candidat fonctionne avec les tables, colonnes et RPC déjà utilisées par `main`. Il n’exécute ni migration ni nouvelle RPC. Afin de ne pas réactiver l’import non idempotent ou une suppression en deux requêtes, l’import invité → cloud et la suppression d’une catégorie **cloud** sont temporairement indisponibles ; le bouton explique le blocage sans écrire de données. Les catégories locales restent supprimables. La suppression du compte existante ne touche pas aux données invitées sur cet appareil.
+Ce candidat fonctionne avec les tables, colonnes et RPC déjà utilisées par `main`. Il n’exécute ni migration ni nouvelle RPC. L’import invité → cloud est proposé après inscription avec session active. Il exige la confirmation du compte, conserve les données locales et peut reprendre après une interruption. Les écritures ne sont pas atomiques : un lot interrompu peut être partiellement visible. La suppression d’une catégorie **cloud** reste suspendue pour ne pas relancer une suppression en deux requêtes. Les catégories locales restent supprimables. La suppression du compte existante ne touche pas aux données invitées sur cet appareil.
 
 Tests sans installation de dépendances : `node --check app.js` puis `node --test tests/*.test.cjs`.

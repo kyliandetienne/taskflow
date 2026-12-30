@@ -9,13 +9,14 @@ function workspace(extra={}) {
 }
 
 for (const outcome of ['session','denied','confirmation']) test(`signup ${outcome} preserves the guest workspace without import`, async () => {
-    const timers = [];
-    const f = workspace({outcome,setTimeout:callback=>timers.push(callback)});
+    const timers = [], prompts = [];
+    const f = workspace({outcome,confirm:message=>{prompts.push(message);return false;},setTimeout:callback=>timers.push(callback)});
     f.run(`let callback, reads=0, writes=0;
-        supabaseClient={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(fn){callback=fn},
-            signUp:async()=>{const user={id:'A'}; if(outcome==='denied')return {error:Error('denied')};
+        supabaseClient={auth:{onAuthStateChange(fn){callback=fn},
+            signUp:async()=>{const user={id:'A',email:'demo@example.invalid'}; if(outcome==='denied')return {error:Error('denied')};
                 if(outcome==='confirmation')return {data:{user,session:null}};
                 const session={user}; await callback('SIGNED_IN',session);return {data:{user,session}};},
+            getSession:async()=>({data:{session:isCloudMode()?{user:currentUser}:null}}),
             signOut:async()=>({error:null})},
             from(){writes++;throw Error('Unexpected table access')},rpc(){writes++;throw Error('Unexpected RPC')}};
         loadProfile=async()=>{reads++};loadCloudData=async()=>true;
@@ -25,6 +26,8 @@ for (const outcome of ['session','denied','confirmation']) test(`signup ${outcom
     for (const callback of timers) callback();
     assert.deepEqual([...f.storage],f.entries);
     assert.equal(f.run('reads'),outcome==='session'?1:0);
+    assert.equal(prompts.length,outcome==='session'?1:0);
+    if(outcome==='session') assert.match(prompts[0],/demo@example\.invalid/);
     assert.equal(f.run('writes'),0);
     assert.equal(f.run('isCloudMode()'),outcome==='session');
     if(outcome==='session') { assert.equal(f.run('tasks.length'),0); await f.run('logout()'); }

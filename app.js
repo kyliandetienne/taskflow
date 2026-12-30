@@ -219,6 +219,14 @@ Object.assign(translations.es, {"taskFilters": "Filtros de tareas", "taskPriorit
 Object.assign(translations.pt, {"taskFilters": "Filtros de tarefas", "taskPriorityLabel": "Prioridade da tarefa", "optionalDueDate": "Prazo (opcional)", "allTasksAndReset": "Todas · repor filtros"});
 Object.assign(translations.pl, {"taskFilters": "Filtry zadań", "taskPriorityLabel": "Priorytet zadania", "optionalDueDate": "Termin (opcjonalny)", "allTasksAndReset": "Wszystkie · zresetuj filtry"});
 
+Object.assign(translations.fr, {"confirmGuestImport": "Copier les catégories et tâches invitées vers le compte {account} ?", "guestImportVerified": "Import vérifié. Les données invitées sont conservées.", "guestImportRetry": "Import non confirmé ou incomplet. Les données invitées sont conservées ; vous pouvez réessayer.", "guestLegacyImportBlocked": "Un ancien import a été détecté pour ce compte. Aucun transfert effectué pour éviter les doublons."});
+Object.assign(translations.en, {"confirmGuestImport": "Copy guest categories and tasks to account {account}?", "guestImportVerified": "Import verified. Guest data is kept.", "guestImportRetry": "Import unconfirmed or incomplete. Guest data is kept; you can retry.", "guestLegacyImportBlocked": "An earlier import was detected for this account. Nothing was copied to avoid duplicates."});
+Object.assign(translations.it, {"confirmGuestImport": "Copiare categorie e attività ospiti nel conto {account}?", "guestImportVerified": "Importazione verificata. I dati ospiti sono conservati.", "guestImportRetry": "Importazione non confermata o incompleta. I dati ospiti sono conservati; puoi riprovare.", "guestLegacyImportBlocked": "Rilevata una precedente importazione. Nessun dato copiato per evitare duplicati."});
+Object.assign(translations.de, {"confirmGuestImport": "Gastkategorien und -aufgaben in das Konto {account} kopieren?", "guestImportVerified": "Import bestätigt. Gastdaten bleiben erhalten.", "guestImportRetry": "Import unbestätigt oder unvollständig. Gastdaten bleiben erhalten; du kannst es erneut versuchen.", "guestLegacyImportBlocked": "Ein früherer Import wurde erkannt. Um Duplikate zu vermeiden, wurde nichts kopiert."});
+Object.assign(translations.es, {"confirmGuestImport": "¿Copiar las categorías y tareas de invitado a la cuenta {account}?", "guestImportVerified": "Importación verificada. Se conservan los datos de invitado.", "guestImportRetry": "Importación sin confirmar o incompleta. Se conservan los datos de invitado; puedes reintentar.", "guestLegacyImportBlocked": "Se detectó una importación anterior. No se copió nada para evitar duplicados."});
+Object.assign(translations.pt, {"confirmGuestImport": "Copiar as categorias e tarefas de convidado para a conta {account}?", "guestImportVerified": "Importação verificada. Os dados de convidado foram preservados.", "guestImportRetry": "Importação não confirmada ou incompleta. Os dados foram preservados; pode tentar novamente.", "guestLegacyImportBlocked": "Foi detetada uma importação anterior. Nada foi copiado para evitar duplicados."});
+Object.assign(translations.pl, {"confirmGuestImport": "Skopiować kategorie i zadania gościa na konto {account}?", "guestImportVerified": "Import potwierdzony. Dane gościa są zachowane.", "guestImportRetry": "Import niepotwierdzony lub niepełny. Dane gościa są zachowane; możesz ponowić próbę.", "guestLegacyImportBlocked": "Wykryto wcześniejszy import. Nic nie skopiowano, aby uniknąć duplikatów."});
+
 const storageKeys = {
     categories: 'todo-categories',
     tasks: 'todo-tasks',
@@ -641,7 +649,10 @@ async function submitCredentials(signup) {
             return;
         }
         if (!isCloudMode() || currentUser.id !== user.id) await setCloudUser(user);
-        if (currentUser?.id === user.id) showToast(t('loginSuccess'));
+        if (currentUser?.id === user.id) {
+            showToast(t('loginSuccess'));
+            if (signup) await handleExplicitGuestImport({ afterSignup: true });
+        }
     } catch (error) {
         showToast(t('authError', {message:error.message}));
     } finally { setAuthLoading(false); }
@@ -1688,9 +1699,100 @@ function getBarWidth(value, total) {
     return Math.max(8, Math.round((value / total) * 100));
 }
 
-// No safe import transaction on the current schema. Never fall back to direct writes.
-function handleExplicitGuestImport() {
-    if (isCloudMode()) showToast(t('cloudMigrationRequired'));
+let guestImportPending = false;
+
+function readGuestImport() {
+    const names = JSON.parse(localStorage.getItem(storageKeys.categories) ?? '[]');
+    const raw = JSON.parse(localStorage.getItem(storageKeys.tasks) ?? '[]');
+    if (!Array.isArray(names) || !Array.isArray(raw)) throw Error('Invalid guest data');
+    const categoryNames = new Set();
+    const ids = new Set();
+    function addName(name) {
+        if (typeof name !== 'string' || !name.trim() || name.length > 40) throw Error('Invalid category');
+        categoryNames.add(name);
+    }
+    names.forEach(addName);
+    const rows = raw.map(task => {
+        if (!task || typeof task.id !== 'string' || !task.id || ids.has(task.id) ||
+            typeof task.text !== 'string' || !task.text.trim()) throw Error('Invalid guest task');
+        ids.add(task.id);
+        addName(task.category);
+        return task;
+    });
+    return { categoryNames, rows };
+}
+
+async function guestImportTaskId(owner, source) {
+    // Namespaced UUIDv8 derived from the persisted task identity, not its editable content.
+    const bytes = new TextEncoder().encode(JSON.stringify(['Taskflow/guest-import/v1', owner, source]));
+    const uuid = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)).slice(0, 16);
+    uuid[6] = (uuid[6] & 0x0f) | 0x80;
+    uuid[8] = (uuid[8] & 0x3f) | 0x80;
+    const hex = Array.from(uuid, byte => byte.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+async function handleExplicitGuestImport({ afterSignup = false } = {}) {
+    if (!isCloudMode() || guestImportPending) return;
+    const user = currentUser, owner = user.id;
+    const live = () => isCloudMode() && currentUser === user;
+    async function verifySession() {
+        const {data,error} = await supabaseClient.auth.getSession();
+        if (!live() || error || data?.session?.user?.id !== owner) throw Error('Session changed');
+        return data.session.user;
+    }
+    async function ensureRow(table, payload, key, value) {
+        await verifySession();
+        const {data,error} = await supabaseClient.from(table).insert(payload).select('id').single();
+        if (!live()) throw Error('Session changed');
+        if (!error && typeof data?.id === 'string' && data.id && (key !== 'id' || data.id === value)) return data.id;
+        if (error?.code !== '23505') throw error || Error('Unconfirmed insert');
+        // A conflict is only recoverable if the expected row is readable under this owner.
+        await verifySession();
+        const existing = await supabaseClient.from(table).select('id').eq('user_id',owner).eq(key,value).single();
+        if (!live() || existing.error || !existing.data?.id || (key === 'id' && existing.data.id !== value)) {
+            throw Error('Unconfirmed conflict');
+        }
+        return existing.data.id;
+    }
+    guestImportPending = true;
+    try {
+        const {categoryNames, rows} = readGuestImport();
+        if (!categoryNames.size && !rows.length) {
+            if (!afterSignup) showToast(t('importEmpty'));
+            return;
+        }
+        const sessionUser = await verifySession();
+        if (Number(localStorage.getItem(`guestImportCount_${owner}`)) > 0) {
+            showToast(t('guestLegacyImportBlocked'));
+            return;
+        }
+        if (!confirm(t('confirmGuestImport', {account:sessionUser.email || owner}))) return;
+        const prepared = await Promise.all(rows.map(async task => ({
+            id:await guestImportTaskId(owner,task.id), user_id:owner, category:task.category,
+            text:task.text, priority:task.priority ?? 'B', completed:task.completed ?? false,
+            tags:task.tags ?? [], due_date:task.dueDate || null,
+            due_time:normalizeTimeValue(task.dueTime || task.due_time) || null
+        })));
+        const categoryIds = new Map();
+        for (const name of categoryNames) {
+            categoryIds.set(name, await ensureRow('categories', {user_id:owner,name}, 'name', name));
+        }
+        for (const {category,...task} of prepared) {
+            await ensureRow('tasks', {...task,category_id:categoryIds.get(category)}, 'id', task.id);
+        }
+        const loaded = await loadCloudData();
+        if (!live()) return;
+        if (loaded) renderAll();
+        const visibleIds = new Set(tasks.map(task=>task.id));
+        if (!loaded || ![...categoryNames].every(name=>categoryMap.get(name)===categoryIds.get(name)) ||
+            !prepared.every(row=>visibleIds.has(row.id))) throw Error('Import not confirmed in cloud view');
+        showToast(t('guestImportVerified'));
+    } catch {
+        if (live()) showToast(t('guestImportRetry'));
+    } finally {
+        guestImportPending = false;
+    }
 }
 
 async function deleteAccount() {
